@@ -648,6 +648,62 @@ app.post("/api/portfolio/categories/reorder", (req, res) => {
 	});
 });
 
+// ============ СБОР СОБЫТИЙ (data/analytics.json) ============
+const ANALYTICS_PATH = path.join(__dirname, config.paths.data, "analytics.json");
+const ANALYTICS_TYPES = new Set([
+	"visit", "catalog_view", "dessert_open", "order_click", "contact_click",
+	"portfolio_open", "faq_open", "promo_click", "reviews_view",
+]);
+
+function detectDevice(ua = "") {
+	if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+	if (/Android/i.test(ua)) return "android";
+	if (/Mobile|Opera Mini|IEMobile/i.test(ua)) return "mobile";
+	return "desktop";
+}
+
+function cleanStr(v, max = 200) {
+	return typeof v === "string" || typeof v === "number" ? String(v).slice(0, max) : undefined;
+}
+
+function readAnalytics() {
+	try {
+		const arr = JSON.parse(fs.readFileSync(ANALYTICS_PATH, "utf8"));
+		return Array.isArray(arr) ? arr : [];
+	} catch {
+		return [];
+	}
+}
+
+// POST /api/analytics/events — одно событие или массив (досылка из очереди)
+app.post("/api/analytics/events", (req, res) => {
+	const referer = (req.headers.referer || "").replace(/^https?:\/\/[^/]+/, "");
+	if (/^\/admin(\/|\?|#|$)/.test(referer)) {
+		return res.json({ success: true, skipped: true });
+	}
+	if (isBot(req)) return res.json({ success: true, skipped: true });
+
+	const list = Array.isArray(req.body) ? req.body : [req.body];
+	const device = detectDevice(req.headers["user-agent"]);
+	const accepted = [];
+	for (const e of list.slice(0, 200)) {
+		if (!e || !ANALYTICS_TYPES.has(e.type)) continue;
+		const ev = { type: e.type, visitId: cleanStr(e.visitId, 64), ts: Number(e.ts) || Date.now() };
+		for (const k of ["id", "label", "kind", "network"]) {
+			const v = cleanStr(e[k]);
+			if (v !== undefined) ev[k] = v;
+		}
+		if (e.type === "visit") ev.device = device;
+		accepted.push(ev);
+	}
+	if (accepted.length) {
+		const all = readAnalytics();
+		all.push(...accepted);
+		fs.writeFileSync(ANALYTICS_PATH, JSON.stringify(all, null, 2), "utf8");
+	}
+	res.json({ success: true, saved: accepted.length });
+});
+
 // ============ ANALYTICS ============
 // Helper: get today
 function getToday() {
@@ -992,6 +1048,9 @@ async function createBackup() {
 
 		archive.pipe(output);
 		archive.file(DATA_PATH, { name: "database.json" });
+		if (fs.existsSync(ANALYTICS_PATH)) {
+			archive.file(ANALYTICS_PATH, { name: "analytics.json" });
+		}
 		archive.directory(path.join(__dirname, config.paths.uploads), "uploads");
 		archive.directory(path.join(__dirname, config.paths.qr), "qr");
 		archive.finalize();

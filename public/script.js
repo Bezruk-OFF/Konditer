@@ -27,6 +27,7 @@
 			initStatsTracking();
 			initPortfolio();
 			initPromoGallery();
+			initAnalytics();
 
 			// Начальный рендер
 			if (siteData.catalog && siteData.catalog.length) {
@@ -59,7 +60,7 @@
 		};
 		gallery.addEventListener("promo-lightbox-change", (event) => show(event.detail.index));
 		thumbnails.forEach((thumb) => thumb.addEventListener("click", () => show(Number(thumb.dataset.index))));
-		gallery.querySelector(".promo-gallery-main")?.addEventListener("click", () => window.openLightbox?.(photos, activeIndex));
+		gallery.querySelector(".promo-gallery-main")?.addEventListener("click", () => { track("promo_click"); window.openLightbox?.(photos, activeIndex); });
 		let startX = 0;
 		gallery.addEventListener("touchstart", (event) => { startX = event.changedTouches[0].screenX; }, { passive: true });
 		gallery.addEventListener("touchend", (event) => {
@@ -189,6 +190,18 @@
 			carousel.scrollBy({ left: direction * step, behavior: "smooth" });
 		}
 
+		// Аналитика: любое взаимодействие с каруселью = один просмотр отзывов за визит
+		const trackReviews = () => track("reviews_view", {}, "reviews_view");
+		cards.forEach((card) => card.addEventListener("click", trackReviews));
+		prevBtn?.addEventListener("click", trackReviews);
+		nextBtn?.addEventListener("click", trackReviews);
+		let swipeX = null;
+		carousel.addEventListener("touchstart", (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
+		carousel.addEventListener("touchmove", (e) => {
+			if (swipeX !== null && Math.abs(e.touches[0].clientX - swipeX) > 20) { swipeX = null; trackReviews(); }
+		}, { passive: true });
+		carousel.addEventListener("wheel", (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) trackReviews(); }, { passive: true });
+
 		if (prevBtn) {
 			prevBtn.addEventListener("click", () => scrollOneCard(-1));
 		}
@@ -227,6 +240,7 @@
 					// Отправляем статистику
 					const faqId = question.dataset.id;
 					sendStats("/api/stats/faq-click", { questionId: faqId });
+					track("faq_open", { id: faqId, label: question.textContent.trim().slice(0, 200) });
 				}
 			});
 		});
@@ -381,6 +395,7 @@
 		catButtons.forEach((btn) => {
 			btn.addEventListener("click", () => {
 				const categoryId = btn.dataset.category;
+				track("portfolio_open", { id: categoryId, label: btn.textContent.trim().slice(0, 200) });
 
 				// Активируем кнопку
 				catButtons.forEach((b) => b.classList.remove("active"));
@@ -495,6 +510,8 @@
 		// Состояние для отслеживания текущего активного фото
 		let currentActivePhotoIndex = 0;
 		let currentDessertPhotos = [];
+		let currentDessertId = null;
+		let currentDessertName = "";
 
 		// Открытие модалки по клику на карточку
 		document.querySelectorAll(".dessert-card").forEach((card) => {
@@ -510,6 +527,7 @@
 				if (!dessert) return;
 
 				sendStats(`/api/stats/dessert/${dessertId}/view`);
+				track("dessert_open", { id: dessertId, label: dessert.name });
 				openDessertModal(dessert);
 			});
 		});
@@ -517,6 +535,8 @@
 		function openDessertModal(dessert) {
 			currentActivePhotoIndex = 0;
 			currentDessertPhotos = dessert.photos || [];
+			currentDessertId = dessert.id;
+			currentDessertName = dessert.name || "";
 
 			// Формируем HTML модалки
 			const photos = dessert.photos || [];
@@ -603,6 +623,7 @@
 				?.addEventListener("click", (e) => {
 					e.preventDefault();
 					e.stopPropagation();
+					track("order_click", { id: String(currentDessertId ?? ""), label: currentDessertName });
 					// Сначала закрываем модалку
 					closeDessertModal();
 					// Затем открываем поповер с небольшой задержкой
@@ -758,6 +779,8 @@
 		// Заказ (клик по кнопке)
 		document.querySelectorAll('[data-action="order"]').forEach((btn) => {
 			btn.addEventListener("click", () => {
+				const card = btn.closest(".dessert-card");
+				track("order_click", { id: card?.dataset.id, label: btn.dataset.name });
 				sendStats("/api/stats/order-click");
 			});
 		});
@@ -852,6 +875,114 @@
 		sendStats("/api/stats/quality-visit", {
 			referer: document.referrer || "direct",
 		});
+	}
+
+	// ============ АНАЛИТИКА (отдельно от старой статистики) ============
+	const AN_URL = "/api/analytics/events";
+	const AN_VISIT_KEY = "an_visit";
+	const AN_QUEUE_KEY = "an_queue";
+	const AN_VISIT_TTL = 30 * 60 * 1000;
+	const anOnce = new Set(); // дедупликация в рамках визита
+
+	function anLoad(key, fallback) {
+		try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+	}
+	function anSave(key, value) {
+		try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+	}
+
+	// Возвращает текущий визит; если истёк (30 минут) — создаёт новый и пишет событие visit
+	function anVisit() {
+		const now = Date.now();
+		let visit = anLoad(AN_VISIT_KEY, null);
+		if (!visit || !visit.id || now - visit.ts > AN_VISIT_TTL) {
+			visit = { id: now.toString(36) + Math.random().toString(36).slice(2, 10), ts: now };
+			anSave(AN_VISIT_KEY, visit);
+			anOnce.clear();
+			anSend({ type: "visit", visitId: visit.id, ts: now });
+		}
+		return visit;
+	}
+
+	function anEnqueue(events) {
+		anSave(AN_QUEUE_KEY, anLoad(AN_QUEUE_KEY, []).concat(events));
+	}
+
+	async function anSend(event) {
+		try {
+			const res = await fetch(AN_URL, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(event),
+				keepalive: true,
+			});
+			if (!res.ok) throw new Error("status " + res.status);
+		} catch {
+			anEnqueue([event]); // сервер недоступен — досылаем при следующем визите
+		}
+	}
+
+	// Досылка накопленных событий
+	async function anFlush() {
+		const queue = anLoad(AN_QUEUE_KEY, []);
+		if (!queue.length) return;
+		anSave(AN_QUEUE_KEY, []);
+		try {
+			const res = await fetch(AN_URL, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(queue),
+			});
+			if (!res.ok) throw new Error("status " + res.status);
+		} catch {
+			anEnqueue(queue);
+		}
+	}
+
+	// once — ключ дедупликации в рамках визита (напр. "reviews_view")
+	function track(type, data = {}, once) {
+		const visit = anVisit();
+		if (once) {
+			const key = once + ":" + visit.id;
+			if (anOnce.has(key)) return;
+			anOnce.add(key);
+		}
+		anSend({ type, visitId: visit.id, ts: Date.now(), ...data });
+	}
+
+	function initAnalytics() {
+		anFlush();
+		anVisit();
+
+		// Каталог: секция стала видимой или клик по якорю
+		const catalog = document.getElementById("catalog");
+		const trackCatalog = () => track("catalog_view", {}, "catalog_view");
+		if (catalog && "IntersectionObserver" in window) {
+			const io = new IntersectionObserver((entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					trackCatalog();
+					io.disconnect();
+				}
+			}, { threshold: 0.2 });
+			io.observe(catalog);
+		}
+		document.querySelectorAll('a[href="#catalog"]').forEach((a) => a.addEventListener("click", trackCatalog));
+
+		// Контакты: чаты/каналы соцсетей и телефон
+		document.addEventListener("click", (e) => {
+			const link = e.target.closest("a[data-platform], a[href^='tel:']");
+			if (!link) return;
+			if (link.dataset.platform) {
+				const kind = (link.dataset.stats || "").startsWith("chat-") ? "chat" : "channel";
+				track("contact_click", { kind, network: link.dataset.platform });
+			} else {
+				track("contact_click", { kind: "phone", network: "phone" });
+			}
+		}, true);
+
+		// Промо: клик по кнопке (клик по фото — в initPromoGallery)
+		document.querySelectorAll('[data-stats="promo-click"]').forEach((btn) =>
+			btn.addEventListener("click", () => track("promo_click"), true)); // capture: старый обработчик гасит всплытие
 	}
 
 	// ============ УТИЛИТЫ ============

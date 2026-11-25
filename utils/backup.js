@@ -39,6 +39,12 @@ function createBackup(backupDir, dataPath, uploadsDir, qrDir) {
       archive.file(dataPath, { name: 'database.json' });
     }
     
+    // Добавляем analytics.json (лежит рядом с database.json)
+    const analyticsPath = path.join(path.dirname(dataPath), 'analytics.json');
+    if (fs.existsSync(analyticsPath)) {
+      archive.file(analyticsPath, { name: 'analytics.json' });
+    }
+
     // Добавляем загрузки
     if (fs.existsSync(uploadsDir)) {
       archive.directory(uploadsDir, 'uploads');
