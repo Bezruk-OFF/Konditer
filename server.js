@@ -895,6 +895,14 @@ app.get("/api/admin/stats", (req, res) => {
 	res.json({ stats: db.stats, visits: db.visits });
 });
 
+// GET /api/admin/analytics-events — события из data/analytics.json
+app.get("/api/admin/analytics-events", (req, res) => {
+	if (!checkAuth(req)) {
+		return res.status(401).json({ error: "Не авторизован" });
+	}
+	res.json(readAnalytics());
+});
+
 // Public stats endpoints
 app.get("/api/stats/clicks", (req, res) => {
 	const db = readDB();

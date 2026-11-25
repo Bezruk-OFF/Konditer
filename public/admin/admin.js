@@ -1176,63 +1176,268 @@
 	}
 
 	// ============ ANALYTICS ============
+	// Данные: data/analytics.json (события, см. сбор на публичной части).
+	// Все блоки считаются на клиенте из одного массива событий — смена периода без перезагрузки.
+	const AN_NETWORKS = {
+		whatsapp: { name: "WhatsApp", color: "#2bb741" },
+		telegram: { name: "Telegram", color: "#2aabee" },
+		vk: { name: "VK", color: "#0077ff" },
+		ok: { name: "OK", color: "#ff7700" },
+		max: { name: "MAX", color: "#5533ee" },
+		instagram: { name: "Instagram", color: "#c837ab" },
+	};
+	const AN_LINES = [
+		{ key: "total", label: "Всего визитов", color: "#e8a87c", on: true },
+		{ key: "desktop", label: "С ПК", color: "#4caf50", on: false },
+		{ key: "mobile", label: "С мобильного", color: "#9c27b0", on: false },
+		{ key: "ios", label: "iOS", color: "#2196f3", on: false },
+		{ key: "android", label: "Android", color: "#ff9800", on: false },
+	];
+	const anState = { events: [], period: "month", from: "", to: "", lines: {} };
+
 	async function renderAnalytics() {
-		let stats = null;
 		try {
-			stats = await fetchAdminJson("/api/admin/stats", "Ошибка загрузки статистики");
+			const data = await fetchAdminJson("/api/admin/analytics-events", "Ошибка загрузки аналитики");
+			anState.events = Array.isArray(data) ? data : [];
 		} catch (err) {
 			console.error("Ошибка загрузки аналитики:", err);
 			return `<div class="card"><p style="color:var(--danger);padding:20px">Не удалось загрузить аналитику: ${err.message}</p></div>`;
 		}
+		anState.period = "month";
+		anState.from = anState.to = "";
+		AN_LINES.forEach((l) => { anState.lines[l.key] = l.on; });
 
-		const funnel = stats?.stats?.funnel || {};
-		const clicks = stats?.stats?.clicks?.chat?.total || {};
-		const portfolioViews = stats?.stats?.portfolioViews?.total || 0;
-		const reviewsViews = stats?.stats?.reviewsViews?.total || 0;
-
+		const periods = [
+			["day", "День"], ["week", "Неделя"], ["month", "Месяц"],
+			["year", "Год"], ["all", "За всё время"], ["custom", "Настраиваемый период"],
+		];
+		setTimeout(initAnalyticsUI, 0);
 		return `
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-value">${funnel.catalogViews?.total || 0}</div>
-          <div class="stat-label">Просмотры каталога</div>
+      <div class="an-periods card">
+        <div class="an-period-btns">
+          ${periods.map(([k, t]) => `<button type="button" class="btn btn-secondary an-period-btn${k === "month" ? " active" : ""}" data-an-period="${k}">${t}</button>`).join("")}
         </div>
-        <div class="stat-card">
-          <div class="stat-value">${funnel.orderClicks?.total || 0}</div>
-          <div class="stat-label">Клики на заказ</div>
+        <div class="an-custom" id="an-custom" hidden>
+          <label>С <input type="date" id="an-from"><span class="an-date-label" id="an-from-label"></span></label>
+          <label>По <input type="date" id="an-to"><span class="an-date-label" id="an-to-label"></span></label>
+          <div class="an-error" id="an-error" hidden></div>
         </div>
-        <div class="stat-card">
-          <div class="stat-value">${clicks.whatsapp || 0}</div>
-          <div class="stat-label">WhatsApp</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${clicks.telegram || 0}</div>
-          <div class="stat-label">Telegram</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${portfolioViews}</div>
-          <div class="stat-label">Просмотры портфолио</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value">${reviewsViews}</div>
-          <div class="stat-label">Просмотры отзывов</div>
-        </div>
+        <div class="an-range" id="an-range"></div>
       </div>
 
       <div class="chart-container">
-        <h3 class="chart-title">Воронка</h3>
-        <canvas id="funnel-chart"></canvas>
+        <h3 class="chart-title">Посещаемость сайта</h3>
+        <div class="stats-grid" id="an-visit-counters"></div>
+        <div class="an-toggles" id="an-toggles">
+          ${AN_LINES.map((l) => `<label class="an-toggle"><input type="checkbox" data-an-line="${l.key}" ${l.on ? "checked" : ""}><span class="an-dot" style="background:${l.color}"></span>${l.label}</label>`).join("")}
+        </div>
+        <div class="an-chart" id="an-line-chart"></div>
       </div>
 
       <div class="chart-container">
-        <h3 class="chart-title">Канал (последние 7 дней)</h3>
-        <canvas id="channel-chart"></canvas>
+        <h3 class="chart-title">Воронка конверсии</h3>
+        <div class="stats-grid" id="an-funnel-counters"></div>
+        <div id="an-funnel-bars"></div>
       </div>
 
-      <div style="margin-top:20px">
-        <button class="btn btn-danger" data-action="resetStats">🔄 Сбросить статистику</button>
-        <a href="/api/analytics/export" class="btn btn-secondary" style="margin-left:10px">📥 Экспорт CSV</a>
+      <div class="an-pies">
+        <div class="chart-container"><h3 class="chart-title">Клики по чатам</h3><div id="an-pie-chat"></div></div>
+        <div class="chart-container"><h3 class="chart-title">Клики по каналам</h3><div id="an-pie-channel"></div></div>
       </div>
     `;
+	}
+
+	const anDayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+	const anFmt = (d) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+	const anParse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+
+	// Возвращает { start: Date, end: Date } (включительно, по локальным суткам) или null при ошибке
+	function anRange() {
+		const today = new Date();
+		today.setHours(0, 0, 0, 0);
+		const back = (n) => { const d = new Date(today); d.setDate(d.getDate() - n + 1); return d; };
+		switch (anState.period) {
+			case "day": return { start: today, end: today };
+			case "week": return { start: back(7), end: today };
+			case "month": return { start: back(30), end: today };
+			case "year": return { start: back(365), end: today };
+			case "all": {
+				const first = anState.events.reduce((m, e) => Math.min(m, e.ts), Infinity);
+				const start = isFinite(first) ? new Date(first) : today;
+				start.setHours(0, 0, 0, 0);
+				return { start, end: today };
+			}
+			default:
+				if (!anState.from || !anState.to) return null;
+				return { start: anParse(anState.from), end: anParse(anState.to) };
+		}
+	}
+
+	function anValidateCustom() {
+		const err = document.getElementById("an-error");
+		let msg = "";
+		if (anState.period === "custom") {
+			if (!anState.from || !anState.to) msg = "Выберите обе даты";
+			else if (anParse(anState.to) < anParse(anState.from)) msg = "Дата окончания не может быть раньше даты начала";
+		}
+		err.hidden = !msg;
+		err.textContent = msg;
+		return !msg;
+	}
+
+	function initAnalyticsUI() {
+		const root = document.getElementById("an-line-chart");
+		if (!root) return;
+		const $ = (id) => document.getElementById(id);
+		const fromEl = $("an-from");
+		const toEl = $("an-to");
+
+		document.querySelectorAll("[data-an-period]").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				anState.period = btn.dataset.anPeriod;
+				document.querySelectorAll("[data-an-period]").forEach((b) => b.classList.toggle("active", b === btn));
+				$("an-custom").hidden = anState.period !== "custom";
+				anUpdate();
+			});
+		});
+		const onDate = () => {
+			anState.from = fromEl.value;
+			anState.to = toEl.value;
+			toEl.min = fromEl.value || "";
+			fromEl.max = toEl.value || "";
+			$("an-from-label").textContent = fromEl.value ? anFmt(anParse(fromEl.value)) : "дд.мм.гггг";
+			$("an-to-label").textContent = toEl.value ? anFmt(anParse(toEl.value)) : "дд.мм.гггг";
+			anUpdate();
+		};
+		fromEl.addEventListener("change", onDate);
+		toEl.addEventListener("change", onDate);
+		$("an-from-label").textContent = $("an-to-label").textContent = "дд.мм.гггг";
+		document.querySelectorAll("[data-an-line]").forEach((cb) => {
+			cb.addEventListener("change", () => {
+				anState.lines[cb.dataset.anLine] = cb.checked;
+				anUpdate();
+			});
+		});
+		anUpdate();
+	}
+
+	function anUpdate() {
+		const ok = anValidateCustom();
+		const range = ok ? anRange() : null;
+		const rangeEl = document.getElementById("an-range");
+		if (!range) {
+			rangeEl.textContent = "";
+			["an-visit-counters", "an-funnel-counters", "an-funnel-bars", "an-line-chart", "an-pie-chat", "an-pie-channel"]
+				.forEach((id) => { document.getElementById(id).innerHTML = ""; });
+			return;
+		}
+		rangeEl.textContent = `Период: ${anFmt(range.start)} — ${anFmt(range.end)}`;
+		const from = range.start.getTime();
+		const endEx = new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate() + 1).getTime();
+		const evs = anState.events.filter((e) => e.ts >= from && e.ts < endEx);
+		anRenderVisits(evs, range);
+		anRenderFunnel(evs);
+		anRenderPie("chat", evs);
+		anRenderPie("channel", evs);
+	}
+
+	const anCard = (v, l) => `<div class="stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`;
+
+	function anRenderVisits(evs, range) {
+		const visits = evs.filter((e) => e.type === "visit");
+		const counts = { total: 0, desktop: 0, mobile: 0, ios: 0, android: 0 };
+		const days = [];
+		for (let d = new Date(range.start); d <= range.end; d.setDate(d.getDate() + 1)) {
+			days.push({ date: new Date(d), key: anDayKey(d), total: 0, desktop: 0, mobile: 0, ios: 0, android: 0 });
+		}
+		const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
+		visits.forEach((v) => {
+			const day = byKey[anDayKey(new Date(v.ts))];
+			const isMobile = v.device && v.device !== "desktop";
+			const bump = (k) => { counts[k]++; if (day) day[k]++; };
+			bump("total");
+			if (isMobile) bump("mobile"); else bump("desktop");
+			if (v.device === "ios") bump("ios");
+			if (v.device === "android") bump("android");
+		});
+		document.getElementById("an-visit-counters").innerHTML =
+			anCard(counts.total, "Всего визитов") + anCard(counts.desktop, "С ПК") +
+			anCard(counts.mobile, "С мобильного") + anCard(counts.ios, "iOS") + anCard(counts.android, "Android");
+		anRenderLine(days);
+	}
+
+	function anRenderLine(days) {
+		const W = 700, H = 300, L = 40, R = 15, T = 15, B = 30;
+		const active = AN_LINES.filter((l) => anState.lines[l.key]);
+		const max = Math.max(1, ...active.flatMap((l) => days.map((d) => d[l.key])));
+		const niceMax = max <= 5 ? max : Math.ceil(max / 5) * 5;
+		const n = days.length;
+		const x = (i) => L + (n === 1 ? (W - L - R) / 2 : (i * (W - L - R)) / (n - 1));
+		const y = (v) => T + (H - T - B) * (1 - v / niceMax);
+		let svg = `<svg viewBox="0 0 ${W} ${H}" class="an-svg" role="img" aria-label="График посещаемости">`;
+		const ticks = Math.min(niceMax, 5);
+		for (let i = 0; i <= ticks; i++) {
+			const v = (niceMax * i) / ticks;
+			svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="an-grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="an-axis">${Math.round(v * 10) / 10}</text>`;
+		}
+		const step = Math.max(1, Math.ceil(n / 8));
+		days.forEach((d, i) => {
+			if (i % step === 0 || i === n - 1) {
+				svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" class="an-axis">${String(d.date.getDate()).padStart(2, "0")}.${String(d.date.getMonth() + 1).padStart(2, "0")}</text>`;
+			}
+		});
+		active.forEach((l) => {
+			const pts = days.map((d, i) => `${x(i)},${y(d[l.key])}`).join(" ");
+			svg += `<polyline points="${pts}" fill="none" stroke="${l.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+			if (n <= 45) days.forEach((d, i) => { svg += `<circle cx="${x(i)}" cy="${y(d[l.key])}" r="3" fill="${l.color}"><title>${anFmt(d.date)} — ${l.label}: ${d[l.key]}</title></circle>`; });
+		});
+		svg += "</svg>";
+		document.getElementById("an-line-chart").innerHTML = svg;
+	}
+
+	function anRenderFunnel(evs) {
+		const cnt = (t) => evs.filter((e) => e.type === t).length;
+		const steps = [cnt("visit"), cnt("catalog_view"), cnt("dessert_open"), cnt("order_click")];
+		document.getElementById("an-funnel-counters").innerHTML =
+			anCard(steps[0], "Посетители") + anCard(steps[1], "Просмотры каталога") +
+			anCard(steps[2], "Открытия десертов") + anCard(steps[3], "Клики «Заказать»");
+		const pct = (a, b) => (a > 0 ? Math.round((b / a) * 1000) / 10 : 0);
+		const rows = [["Посетители → Каталог", 0], ["Каталог → Десерт", 1], ["Десерт → Заказ", 2]];
+		document.getElementById("an-funnel-bars").innerHTML = rows.map(([label, i]) => {
+			const p = pct(steps[i], steps[i + 1]);
+			return `<div class="an-bar-row"><div class="an-bar-head"><span>${label}</span><strong>${p}%</strong></div>
+        <div class="an-bar"><div class="an-bar-fill" style="width:${Math.min(100, p)}%"></div></div></div>`;
+		}).join("");
+	}
+
+	function anRenderPie(kind, evs) {
+		const totals = {};
+		evs.filter((e) => e.type === "contact_click" && e.kind === kind && e.network !== "phone")
+			.forEach((e) => { totals[e.network] = (totals[e.network] || 0) + 1; });
+		const items = Object.entries(totals).sort((a, b) => b[1] - a[1])
+			.map(([k, v]) => ({ key: k, value: v, name: AN_NETWORKS[k]?.name || k, color: AN_NETWORKS[k]?.color || "#999" }));
+		const sum = items.reduce((s, i) => s + i.value, 0);
+		const box = document.getElementById(`an-pie-${kind}`);
+		if (!sum) { box.innerHTML = `<p class="an-empty">Нет данных за период</p>`; return; }
+
+		const list = `<ul class="an-legend">${items.map((i) => `<li><span class="an-dot" style="background:${i.color}"></span><span class="an-legend-name">${i.name}</span><strong>${i.value}</strong></li>`).join("")}
+      <li class="an-legend-total"><span class="an-legend-name">Всего</span><strong>${sum}</strong></li></ul>`;
+		const R = 90, C = 100;
+		let svg = `<svg viewBox="0 0 200 200" class="an-svg an-pie" role="img" aria-label="Диаграмма кликов">`;
+		if (items.length === 1) {
+			svg += `<circle cx="${C}" cy="${C}" r="${R}" fill="${items[0].color}"><title>${items[0].name}: ${items[0].value}</title></circle>`;
+		} else {
+			let a0 = -Math.PI / 2;
+			items.forEach((i) => {
+				const a1 = a0 + (i.value / sum) * 2 * Math.PI;
+				const large = a1 - a0 > Math.PI ? 1 : 0;
+				const p = (a) => `${C + R * Math.cos(a)} ${C + R * Math.sin(a)}`;
+				svg += `<path d="M${C} ${C} L${p(a0)} A${R} ${R} 0 ${large} 1 ${p(a1)} Z" fill="${i.color}" stroke="#fff" stroke-width="1.5"><title>${i.name}: ${i.value} (${Math.round((i.value / sum) * 100)}%)</title></path>`;
+				a0 = a1;
+			});
+		}
+		svg += "</svg>";
+		box.innerHTML = `<div class="an-pie-wrap">${list}${svg}</div>`;
 	}
 
 	// ============ BACKUPS ============
