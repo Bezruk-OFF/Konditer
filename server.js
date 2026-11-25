@@ -895,12 +895,73 @@ app.get("/api/admin/stats", (req, res) => {
 	res.json({ stats: db.stats, visits: db.visits });
 });
 
-// GET /api/admin/analytics-events — события из data/analytics.json
+// Какие блоки админки используют событие. Событие может входить в несколько блоков
+// (например, visit — в «Посещаемость» и «Воронку»), поэтому у события есть список blocks.
+function defaultBlocks(e) {
+	switch (e.type) {
+		case "visit": return ["visits", "funnel"];
+		case "catalog_view":
+		case "order_click": return ["funnel"];
+		case "dessert_open": return ["funnel", "desserts"];
+		case "contact_click":
+			return e.kind === "chat" ? ["chats"] : e.kind === "channel" ? ["channels"] : [];
+		case "portfolio_open": return ["portfolio"];
+		case "faq_open": return ["faq"];
+		case "reviews_view": return ["reviews"];
+		case "promo_click": return ["promo"];
+		default: return [];
+	}
+}
+const eventBlocks = (e) => (Array.isArray(e.blocks) ? e.blocks : defaultBlocks(e));
+const ANALYTICS_BLOCKS = ["visits", "funnel", "chats", "channels", "desserts", "portfolio", "faq", "reviews", "promo"];
+
+// GET /api/admin/analytics-events — события + актуальные названия (десерты, портфолио, FAQ)
 app.get("/api/admin/analytics-events", (req, res) => {
 	if (!checkAuth(req)) {
 		return res.status(401).json({ error: "Не авторизован" });
 	}
-	res.json(readAnalytics());
+	const db = readDB();
+	const names = { desserts: {}, portfolio: {}, faq: {} };
+	(db.catalog || []).forEach((c) => (c.desserts || []).forEach((d) => { names.desserts[d.id] = d.name; }));
+	((db.portfolio && db.portfolio.categories) || []).forEach((c) => { names.portfolio[c.id] = c.name; });
+	(db.faq || []).forEach((f) => { names.faq[f.id] = f.question; });
+	res.json({ events: readAnalytics().map((e) => ({ ...e, blocks: eventBlocks(e) })), names });
+});
+
+// POST /api/admin/analytics-delete { block, from?, to? } — физическое удаление статистики блока за период.
+// from/to — мс, to не включается. Без from/to — за всё время.
+// Событие, которое нужно ещё и другому блоку, остаётся в файле, но перестаёт относиться к удаляемому блоку.
+app.post("/api/admin/analytics-delete", (req, res) => {
+	if (!checkAuth(req)) {
+		return res.status(401).json({ error: "Не авторизован" });
+	}
+	const { block } = req.body || {};
+	if (!ANALYTICS_BLOCKS.includes(block)) {
+		return res.status(400).json({ error: "Неизвестный блок статистики" });
+	}
+	const from = req.body.from == null ? -Infinity : Number(req.body.from);
+	const to = req.body.to == null ? Infinity : Number(req.body.to);
+	if (Number.isNaN(from) || Number.isNaN(to)) {
+		return res.status(400).json({ error: "Некорректный период" });
+	}
+	try {
+		let removed = 0;
+		const kept = [];
+		for (const e of readAnalytics()) {
+			const blocks = eventBlocks(e);
+			if (!blocks.includes(block) || !(e.ts >= from && e.ts < to)) {
+				kept.push(e);
+				continue;
+			}
+			removed++;
+			const rest = blocks.filter((b) => b !== block);
+			if (rest.length) kept.push({ ...e, blocks: rest });
+		}
+		fs.writeFileSync(ANALYTICS_PATH, JSON.stringify(kept, null, 2), "utf8");
+		res.json({ success: true, removed });
+	} catch (err) {
+		res.status(500).json({ error: "Не удалось удалить статистику: " + err.message });
+	}
 });
 
 // Public stats endpoints

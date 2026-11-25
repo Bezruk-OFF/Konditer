@@ -1193,12 +1193,35 @@
 		{ key: "ios", label: "iOS", color: "#2196f3", on: false },
 		{ key: "android", label: "Android", color: "#ff9800", on: false },
 	];
-	const anState = { events: [], period: "month", from: "", to: "", lines: {} };
+	// Идентификатор блока (используется в имени CSV и при удалении) → название
+	const AN_BLOCKS = {
+		visits: "Посещаемость сайта",
+		funnel: "Воронка конверсии",
+		chats: "Клики по чатам",
+		channels: "Клики по каналам",
+		desserts: "Просмотры десертов",
+		portfolio: "Просмотры Портфолио",
+		faq: "FAQ",
+		reviews: "Просмотры отзывов",
+		promo: "Клики по Промо-акции",
+	};
+	const anState = { events: [], names: {}, period: "month", from: "", to: "", lines: {}, csv: {} };
+
+	async function anLoadData() {
+		const data = await fetchAdminJson("/api/admin/analytics-events", "Ошибка загрузки аналитики");
+		anState.events = Array.isArray(data?.events) ? data.events : [];
+		anState.names = data?.names || { desserts: {}, portfolio: {}, faq: {} };
+	}
+
+	const anActions = (block) => `
+        <div class="an-actions">
+          <button type="button" class="btn btn-secondary" data-an-csv="${block}">⬇️ Скачать CSV</button>
+          <button type="button" class="btn btn-danger" data-an-del="${block}">🗑 Удалить статистику</button>
+        </div>`;
 
 	async function renderAnalytics() {
 		try {
-			const data = await fetchAdminJson("/api/admin/analytics-events", "Ошибка загрузки аналитики");
-			anState.events = Array.isArray(data) ? data : [];
+			await anLoadData();
 		} catch (err) {
 			console.error("Ошибка загрузки аналитики:", err);
 			return `<div class="card"><p style="color:var(--danger);padding:20px">Не удалось загрузить аналитику: ${err.message}</p></div>`;
@@ -1211,6 +1234,18 @@
 			["day", "День"], ["week", "Неделя"], ["month", "Месяц"],
 			["year", "Год"], ["all", "За всё время"], ["custom", "Настраиваемый период"],
 		];
+		const listBlock = (block) => `
+      <div class="chart-container">
+        <h3 class="chart-title">${AN_BLOCKS[block]}</h3>
+        <div id="an-list-${block}"></div>
+        ${anActions(block)}
+      </div>`;
+		const counterBlock = (block) => `
+      <div class="chart-container">
+        <h3 class="chart-title">${AN_BLOCKS[block]}</h3>
+        <div class="stats-grid an-single" id="an-counter-${block}"></div>
+        ${anActions(block)}
+      </div>`;
 		setTimeout(initAnalyticsUI, 0);
 		return `
       <div class="an-periods card">
@@ -1226,30 +1261,39 @@
       </div>
 
       <div class="chart-container">
-        <h3 class="chart-title">Посещаемость сайта</h3>
+        <h3 class="chart-title">${AN_BLOCKS.visits}</h3>
         <div class="stats-grid" id="an-visit-counters"></div>
         <div class="an-toggles" id="an-toggles">
           ${AN_LINES.map((l) => `<label class="an-toggle"><input type="checkbox" data-an-line="${l.key}" ${l.on ? "checked" : ""}><span class="an-dot" style="background:${l.color}"></span>${l.label}</label>`).join("")}
         </div>
         <div class="an-chart" id="an-line-chart"></div>
+        ${anActions("visits")}
       </div>
 
       <div class="chart-container">
-        <h3 class="chart-title">Воронка конверсии</h3>
+        <h3 class="chart-title">${AN_BLOCKS.funnel}</h3>
         <div class="stats-grid" id="an-funnel-counters"></div>
         <div id="an-funnel-bars"></div>
+        ${anActions("funnel")}
       </div>
 
       <div class="an-pies">
-        <div class="chart-container"><h3 class="chart-title">Клики по чатам</h3><div id="an-pie-chat"></div></div>
-        <div class="chart-container"><h3 class="chart-title">Клики по каналам</h3><div id="an-pie-channel"></div></div>
+        <div class="chart-container"><h3 class="chart-title">${AN_BLOCKS.chats}</h3><div id="an-pie-chat"></div>${anActions("chats")}</div>
+        <div class="chart-container"><h3 class="chart-title">${AN_BLOCKS.channels}</h3><div id="an-pie-channel"></div>${anActions("channels")}</div>
       </div>
+
+      ${listBlock("desserts")}
+      ${listBlock("portfolio")}
+      ${listBlock("faq")}
+      ${counterBlock("reviews")}
+      ${counterBlock("promo")}
     `;
 	}
 
 	const anDayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 	const anFmt = (d) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
 	const anParse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+	const anEsc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 	// Возвращает { start: Date, end: Date } (включительно, по локальным суткам) или null при ошибке
 	function anRange() {
@@ -1318,38 +1362,59 @@
 				anUpdate();
 			});
 		});
+		document.querySelectorAll("[data-an-csv]").forEach((btn) =>
+			btn.addEventListener("click", () => anExportCsv(btn.dataset.anCsv)));
+		document.querySelectorAll("[data-an-del]").forEach((btn) =>
+			btn.addEventListener("click", () => anDeleteBlock(btn.dataset.anDel)));
 		anUpdate();
 	}
+
+	const ANIDS = ["an-visit-counters", "an-funnel-counters", "an-funnel-bars", "an-line-chart", "an-pie-chat", "an-pie-channel",
+		"an-list-desserts", "an-list-portfolio", "an-list-faq", "an-counter-reviews", "an-counter-promo"];
 
 	function anUpdate() {
 		const ok = anValidateCustom();
 		const range = ok ? anRange() : null;
 		const rangeEl = document.getElementById("an-range");
+		anState.csv = {};
 		if (!range) {
 			rangeEl.textContent = "";
-			["an-visit-counters", "an-funnel-counters", "an-funnel-bars", "an-line-chart", "an-pie-chat", "an-pie-channel"]
-				.forEach((id) => { document.getElementById(id).innerHTML = ""; });
+			ANIDS.forEach((id) => { const el = document.getElementById(id); if (el) el.innerHTML = ""; });
 			return;
 		}
 		rangeEl.textContent = `Период: ${anFmt(range.start)} — ${anFmt(range.end)}`;
 		const from = range.start.getTime();
 		const endEx = new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate() + 1).getTime();
-		const evs = anState.events.filter((e) => e.ts >= from && e.ts < endEx);
-		anRenderVisits(evs, range);
-		anRenderFunnel(evs);
-		anRenderPie("chat", evs);
-		anRenderPie("channel", evs);
+		// События периода, относящиеся к блоку
+		const forBlock = (block) => anState.events.filter((e) => e.ts >= from && e.ts < endEx && (e.blocks || []).includes(block));
+		anRenderVisits(forBlock("visits"), range);
+		anRenderFunnel(forBlock("funnel"));
+		anRenderPie("chat", "chats", forBlock("chats"));
+		anRenderPie("channel", "channels", forBlock("channels"));
+		anRenderNamed("desserts", "dessert_open", forBlock("desserts"), "Десерт");
+		anRenderNamed("portfolio", "portfolio_open", forBlock("portfolio"), "Категория");
+		anRenderNamed("faq", "faq_open", forBlock("faq"), "Вопрос");
+		anRenderCounter("reviews", "reviews_view", forBlock("reviews"), range, "Взаимодействий с каруселью");
+		anRenderCounter("promo", "promo_click", forBlock("promo"), range, "Кликов по промо-акции");
 	}
 
 	const anCard = (v, l) => `<div class="stat-card"><div class="stat-value">${v}</div><div class="stat-label">${l}</div></div>`;
 
-	function anRenderVisits(evs, range) {
-		const visits = evs.filter((e) => e.type === "visit");
-		const counts = { total: 0, desktop: 0, mobile: 0, ios: 0, android: 0 };
+	function anDaysOf(range, keys) {
 		const days = [];
 		for (let d = new Date(range.start); d <= range.end; d.setDate(d.getDate() + 1)) {
-			days.push({ date: new Date(d), key: anDayKey(d), total: 0, desktop: 0, mobile: 0, ios: 0, android: 0 });
+			const o = { date: new Date(d), key: anDayKey(d) };
+			keys.forEach((k) => { o[k] = 0; });
+			days.push(o);
 		}
+		return days;
+	}
+
+	function anRenderVisits(evs, range) {
+		const visits = evs.filter((e) => e.type === "visit");
+		const keys = ["total", "desktop", "mobile", "ios", "android"];
+		const counts = Object.fromEntries(keys.map((k) => [k, 0]));
+		const days = anDaysOf(range, keys);
 		const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
 		visits.forEach((v) => {
 			const day = byKey[anDayKey(new Date(v.ts))];
@@ -1363,6 +1428,10 @@
 		document.getElementById("an-visit-counters").innerHTML =
 			anCard(counts.total, "Всего визитов") + anCard(counts.desktop, "С ПК") +
 			anCard(counts.mobile, "С мобильного") + anCard(counts.ios, "iOS") + anCard(counts.android, "Android");
+		anState.csv.visits = [
+			["Дата", "Всего визитов", "С ПК", "С мобильного", "iOS", "Android"],
+			...days.map((d) => [anFmt(d.date), d.total, d.desktop, d.mobile, d.ios, d.android]),
+		];
 		anRenderLine(days);
 	}
 
@@ -1403,20 +1472,27 @@
 			anCard(steps[2], "Открытия десертов") + anCard(steps[3], "Клики «Заказать»");
 		const pct = (a, b) => (a > 0 ? Math.round((b / a) * 1000) / 10 : 0);
 		const rows = [["Посетители → Каталог", 0], ["Каталог → Десерт", 1], ["Десерт → Заказ", 2]];
-		document.getElementById("an-funnel-bars").innerHTML = rows.map(([label, i]) => {
-			const p = pct(steps[i], steps[i + 1]);
-			return `<div class="an-bar-row"><div class="an-bar-head"><span>${label}</span><strong>${p}%</strong></div>
-        <div class="an-bar"><div class="an-bar-fill" style="width:${Math.min(100, p)}%"></div></div></div>`;
-		}).join("");
+		const pcts = rows.map(([, i]) => pct(steps[i], steps[i + 1]));
+		document.getElementById("an-funnel-bars").innerHTML = rows.map(([label], k) => `
+        <div class="an-bar-row"><div class="an-bar-head"><span>${label}</span><strong>${pcts[k]}%</strong></div>
+        <div class="an-bar"><div class="an-bar-fill" style="width:${Math.min(100, pcts[k])}%"></div></div></div>`).join("");
+		anState.csv.funnel = [
+			["Шаг", "Количество", "Конверсия от предыдущего шага, %"],
+			["Посетители", steps[0], ""],
+			["Просмотры каталога", steps[1], pcts[0]],
+			["Открытия десертов", steps[2], pcts[1]],
+			["Клики «Заказать»", steps[3], pcts[2]],
+		];
 	}
 
-	function anRenderPie(kind, evs) {
+	function anRenderPie(kind, block, evs) {
 		const totals = {};
 		evs.filter((e) => e.type === "contact_click" && e.kind === kind && e.network !== "phone")
 			.forEach((e) => { totals[e.network] = (totals[e.network] || 0) + 1; });
 		const items = Object.entries(totals).sort((a, b) => b[1] - a[1])
 			.map(([k, v]) => ({ key: k, value: v, name: AN_NETWORKS[k]?.name || k, color: AN_NETWORKS[k]?.color || "#999" }));
 		const sum = items.reduce((s, i) => s + i.value, 0);
+		anState.csv[block] = [["Соцсеть", "Клики"], ...items.map((i) => [i.name, i.value]), ["Всего", sum]];
 		const box = document.getElementById(`an-pie-${kind}`);
 		if (!sum) { box.innerHTML = `<p class="an-empty">Нет данных за период</p>`; return; }
 
@@ -1438,6 +1514,101 @@
 		}
 		svg += "</svg>";
 		box.innerHTML = `<div class="an-pie-wrap">${list}${svg}</div>`;
+	}
+
+	// Списки «название — число открытий». Статистика хранится по id, название берётся из текущего контента;
+	// если записи в контенте уже нет — показываем сохранённое в событии название с пометкой.
+	function anRenderNamed(block, type, evs, colTitle) {
+		const current = anState.names[block] || {};
+		const map = new Map();
+		evs.filter((e) => e.type === type).forEach((e) => {
+			const key = e.id ?? "";
+			const rec = map.get(key) || { id: key, count: 0, label: "" };
+			rec.count++;
+			if (e.label) rec.label = e.label;
+			map.set(key, rec);
+		});
+		const rows = [...map.values()].map((r) => {
+			const exists = Object.prototype.hasOwnProperty.call(current, r.id);
+			return { ...r, exists, name: exists ? current[r.id] : r.label || r.id || "(без названия)" };
+		}).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ru"));
+		const box = document.getElementById(`an-list-${block}`);
+		anState.csv[block] = [
+			["ID", colTitle, "Открытий", "Статус"],
+			...rows.map((r) => [r.id, r.name, r.count, r.exists ? "" : "удалён из каталога"]),
+		];
+		if (!rows.length) { box.innerHTML = `<p class="an-empty">Нет данных за период</p>`; return; }
+		const gone = block === "desserts" ? "удалён из каталога" : "удалено";
+		box.innerHTML = `<ul class="an-legend an-named">${rows.map((r) =>
+			`<li class="${r.exists ? "" : "an-removed"}"><span class="an-legend-name">${anEsc(r.name)}${r.exists ? "" : ` <em>(${gone})</em>`}</span><strong>${r.count}</strong></li>`).join("")}</ul>`;
+		if (!rows.every((r) => r.exists)) anState.csv[block].forEach((row, i) => { if (i && row[3]) row[3] = gone; });
+	}
+
+	function anRenderCounter(block, type, evs, range, label) {
+		const total = evs.filter((e) => e.type === type).length;
+		document.getElementById(`an-counter-${block}`).innerHTML = anCard(total, label);
+		const days = anDaysOf(range, ["count"]);
+		const byKey = Object.fromEntries(days.map((d) => [d.key, d]));
+		evs.filter((e) => e.type === type).forEach((e) => { const d = byKey[anDayKey(new Date(e.ts))]; if (d) d.count++; });
+		anState.csv[block] = [["Дата", label], ...days.map((d) => [anFmt(d.date), d.count]), ["Всего", total]];
+	}
+
+	// ---- CSV: UTF-8 с BOM, разделитель «;» (корректно открывается в Excel на Windows) ----
+	function anExportCsv(block) {
+		try {
+			const range = anValidateCustom() ? anRange() : null;
+			const rows = anState.csv[block];
+			if (!range || !rows) throw new Error("выберите корректный период");
+			const cell = (v) => {
+				let s = String(v ?? "");
+				if (/^[=+\-@\t\r]/.test(s) && isNaN(Number(s))) s = "'" + s; // защита от формул Excel
+				return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+			};
+			const csv = "\uFEFF" + rows.map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
+			const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+			const a = document.createElement("a");
+			a.href = URL.createObjectURL(blob);
+			a.download = `analytics_${block}_${anDayKey(range.start)}_${anDayKey(range.end)}.csv`;
+			document.body.appendChild(a);
+			a.click();
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+		} catch (err) {
+			console.error("Ошибка экспорта CSV:", err);
+			showToast(`Не удалось скачать CSV: ${err.message}`, "error");
+		}
+	}
+
+	// ---- Удаление статистики блока за выбранный период ----
+	async function anDeleteBlock(block) {
+		const range = anValidateCustom() ? anRange() : null;
+		if (!range) {
+			showToast("Сначала выберите корректный период", "error");
+			return;
+		}
+		const all = anState.period === "all";
+		const periodText = all ? "за всё время" : `за период ${anFmt(range.start)} — ${anFmt(range.end)}`;
+		if (!confirm(`Удалить статистику блока «${AN_BLOCKS[block]}» ${periodText}?\n\nДанные будут стёрты безвозвратно. Это действие необратимо.`)) return;
+		const body = { block };
+		if (!all) {
+			body.from = range.start.getTime();
+			body.to = new Date(range.end.getFullYear(), range.end.getMonth(), range.end.getDate() + 1).getTime();
+		}
+		try {
+			const res = await fetch("/api/admin/analytics-delete", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(body),
+			});
+			const payload = await res.json().catch(() => ({}));
+			if (!res.ok) throw new Error(payload.error || `ошибка ${res.status}`);
+			await anLoadData();
+			anUpdate();
+			showToast(`Статистика удалена (записей: ${payload.removed})`);
+		} catch (err) {
+			console.error("Ошибка удаления статистики:", err);
+			showToast(`Не удалось удалить статистику: ${err.message}`, "error");
+		}
 	}
 
 	// ============ BACKUPS ============

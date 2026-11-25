@@ -1463,3 +1463,15 @@ textarea.portfolio-subtitle-text:focus {
 .an-legend-name { flex: 1; }
 .an-legend-total { border-bottom: 0 !important; font-weight: 600; }
 .an-empty { color: var(--text-secondary); text-align: center; padding: 30px 0; }
+
+/* ---------- Аналитика: кнопки блоков, списки ---------- */
+.an-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.an-actions .btn-danger { margin-left: auto; }
+.an-single { grid-template-columns: minmax(150px, 280px); margin-bottom: 0; }
+.an-named { margin-bottom: 0; }
+.an-removed, .an-removed strong { color: var(--text-secondary); opacity: 0.7; }
+.an-removed em { font-size: 0.85rem; }
+@media (max-width: 640px) {
+	.an-actions { flex-direction: column; gap: 28px; }
+	.an-actions .btn { width: 100%; }
+}
