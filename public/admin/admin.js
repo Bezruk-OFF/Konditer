@@ -1150,14 +1150,38 @@
     `;
 	}
 
+	async function fetchAdminJson(url, label) {
+		let response;
+		try {
+			response = await fetch(url);
+		} catch (error) {
+			console.error(`${label}: network failure`, { url, error });
+			throw new Error("Сервер недоступен. Проверьте соединение и попробуйте снова.");
+		}
+
+		const body = await response.text();
+		let payload;
+		try {
+			payload = body ? JSON.parse(body) : null;
+		} catch (error) {
+			console.error(`${label}: invalid JSON response`, { url, status: response.status, body, error });
+			throw new Error(`Сервер вернул некорректный ответ (HTTP ${response.status}).`);
+		}
+		if (!response.ok) {
+			console.error(`${label}: HTTP error`, { url, status: response.status, statusText: response.statusText, body: payload });
+			const details = payload?.error || payload?.message || response.statusText;
+			throw new Error(`Ошибка ${response.status}: ${details || "не удалось выполнить запрос"}`);
+		}
+		return payload;
+	}
+
 	// ============ ANALYTICS ============
 	async function renderAnalytics() {
 		let stats = null;
 		try {
-			const res = await fetch("/api/admin/stats");
-			stats = await res.json();
+			stats = await fetchAdminJson("/api/admin/stats", "Ошибка загрузки статистики");
 		} catch (err) {
-			console.error("Ошибка загрузки статистики:", err);
+			console.error("Ошибка загрузки аналитики:", err);
 			return `<div class="card"><p style="color:var(--danger);padding:20px">Не удалось загрузить аналитику: ${err.message}</p></div>`;
 		}
 
@@ -1215,8 +1239,7 @@
 	async function renderBackups() {
 		let backups = [];
 		try {
-			const res = await fetch("/api/backup/list");
-			backups = await res.json();
+			backups = await fetchAdminJson("/api/backup/list", "Ошибка загрузки списка бэкапов");
 		} catch (err) {
 			console.error("Ошибка загрузки списка бэкапов:", err);
 			return `<div class="card"><p style="color:var(--danger);padding:20px">Не удалось загрузить список бэкапов: ${err.message}</p></div>`;
