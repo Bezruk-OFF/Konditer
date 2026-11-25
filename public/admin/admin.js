@@ -111,9 +111,121 @@
 		document
 			.getElementById("content")
 			?.addEventListener("change", handleDelegatedChange);
+		document.getElementById("content")?.addEventListener("change", handleColorPickerInput);
 		document
 			.getElementById("content")
 			?.addEventListener("submit", handleDelegatedSubmit);
+		document.getElementById("content")?.addEventListener("input", handleColorInput);
+		document.getElementById("content")?.addEventListener("input", handleGradientOpacityInput);
+		document.getElementById("content")?.addEventListener("change", handleGradientOpacityChange);
+	}
+
+	function colorField(name, label, value, id = `color-${name}`) {
+		const rawValue = /^#[0-9a-f]{3}$/i.test(value || "")
+			? `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`
+			: value;
+		const safeValue = /^#[0-9a-f]{6}$/i.test(rawValue || "") ? rawValue : "#000000";
+		return `
+			<div class="form-group color-field">
+				<label for="${id}-hex">${label}</label>
+				<div class="color-control" data-color-control>
+					<span class="color-swatch-wrap" style="--color-swatch:${safeValue}">
+						<input class="color-picker-input" type="color" id="${id}" name="${name}" value="${safeValue}" aria-label="Выбрать: ${label}">
+					</span>
+					<input class="color-hex-input" id="${id}-hex" type="text" inputmode="text" value="${safeValue}" maxlength="7" autocomplete="off" spellcheck="false" aria-label="HEX ${label}" aria-describedby="${id}-error">
+					<span class="color-error" id="${id}-error" aria-live="polite" aria-hidden="true">Введите цвет в формате #RGB или #RRGGBB</span>
+				</div>
+			</div>`;
+	}
+
+	function setColorControl(control, value) {
+		if (!control || !/^#[0-9a-f]{6}$/i.test(value || "")) return;
+		const picker = control.querySelector('input[type="color"]');
+		const hex = control.querySelector(".color-hex-input");
+		const swatch = control.querySelector(".color-swatch-wrap");
+		if (picker) picker.value = value;
+		if (hex) hex.value = value.toUpperCase();
+		if (swatch) swatch.style.setProperty("--color-swatch", value);
+		control.classList.remove("is-invalid");
+		hex?.removeAttribute("aria-invalid");
+		hex?.setAttribute("aria-invalid", "false");
+		control.querySelector(".color-error")?.setAttribute("aria-hidden", "true");
+	}
+
+	function handleColorPickerInput(event) {
+		const picker = event.target.closest('.color-picker-input');
+		if (!picker) return;
+		setColorControl(picker.closest('[data-color-control]'), picker.value.toUpperCase());
+	}
+
+	function handleGradientOpacityInput(event) {
+		const target = event.target;
+		if (target.name === "gradientOpacity") {
+			const percent = document.getElementById("gradient-opacity-percent");
+			if (percent) {
+				percent.value = String(Math.round(Number(target.value) * 100));
+				percent.dataset.lastValid = percent.value;
+			}
+			return;
+		}
+		if (target.name !== "gradientOpacityPercent") return;
+		const raw = target.value.trim();
+		if (!/^\d+(?:\.\d+)?$/.test(raw)) return;
+		const percent = Math.min(100, Math.max(0, Number(raw)));
+		const range = document.querySelector('#content [name="gradientOpacity"]');
+		if (!Number.isFinite(percent) || !range) return;
+		range.value = String(percent / 100);
+		const snappedPercent = Math.round(Number(range.value) * 100);
+		target.value = String(snappedPercent);
+		target.dataset.lastValid = String(snappedPercent);
+	}
+
+	function handleGradientOpacityChange(event) {
+		if (event.target.name !== "gradientOpacityPercent") return;
+		const raw = event.target.value.trim();
+		if (!/^\d+(?:\.\d+)?$/.test(raw)) {
+			event.target.value = event.target.dataset.lastValid || "50";
+			return;
+		}
+		const percent = Math.min(100, Math.max(0, Number(raw)));
+		const range = document.querySelector('#content [name="gradientOpacity"]');
+		if (!range) return;
+		range.value = String(percent / 100);
+		const snappedPercent = String(Math.round(Number(range.value) * 100));
+		event.target.value = snappedPercent;
+		event.target.dataset.lastValid = snappedPercent;
+	}
+
+	function handleColorInput(event) {
+		const hex = event.target.closest(".color-hex-input");
+		if (!hex) return;
+		const control = hex.closest("[data-color-control]");
+		const value = hex.value.trim();
+		const valid = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value);
+		control?.classList.toggle("is-invalid", !valid);
+		control?.querySelector(".color-error")?.setAttribute("aria-hidden", String(valid));
+		hex.setAttribute("aria-invalid", String(!valid));
+		if (!valid) return;
+		const expanded = value.length === 4
+			? `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`
+			: value;
+		setColorControl(control, expanded.toUpperCase());
+	}
+
+	function validateColorFields(type) {
+		const fieldsByType = {
+			settings: ["primary", "primaryHover", "bg", "text", "cardBg"],
+			hero: ["gradientStartColor", "gradientEndColor"],
+			promo: ["backgroundColor", "textColor"],
+		};
+		const fieldNames = fieldsByType[type] || [];
+		const invalid = fieldNames
+			.map((name) => document.querySelector(`#content [name="${name}"]`)?.closest("[data-color-control]"))
+			.find((control) => control?.classList.contains("is-invalid"));
+		if (!invalid) return true;
+		invalid.querySelector(".color-hex-input")?.focus();
+		showToast("Исправьте некорректный HEX-цвет", "error");
+		return false;
 	}
 
 	// ============ АВТОРИЗАЦИЯ ============
@@ -394,28 +506,23 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Основной цвет</label>
-            <input type="color" name="primary" value="${cs.primary || "#E8A87C"}">
+            ${colorField("primary", "Основной цвет", cs.primary || "#E8A87C")}
           </div>
           <div class="form-group">
-            <label>Цвет при наведении</label>
-            <input type="color" name="primaryHover" value="${cs.primaryHover || "#D48D5F"}">
+            ${colorField("primaryHover", "Цвет при наведении", cs.primaryHover || "#D48D5F")}
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Фон</label>
-            <input type="color" name="bg" value="${cs.bg || "#FFF8F5"}">
+            ${colorField("bg", "Фон", cs.bg || "#FFF8F5")}
           </div>
           <div class="form-group">
-            <label>Текст</label>
-            <input type="color" name="text" value="${cs.text || "#333333"}">
+            ${colorField("text", "Текст", cs.text || "#333333")}
           </div>
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Карточки</label>
-            <input type="color" name="cardBg" value="${cs.cardBg || "#FFFFFF"}">
+            ${colorField("cardBg", "Карточки", cs.cardBg || "#FFFFFF")}
           </div>
         </div>
       </div>
@@ -465,17 +572,21 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label>Цвет градиента (начало)</label>
-            <input type="color" name="gradientStartColor" value="${h.gradientSettings?.startColor || "#000000"}">
+            ${colorField("gradientStartColor", "Цвет градиента (начало)", h.gradientSettings?.startColor || "#000000")}
           </div>
           <div class="form-group">
-            <label>Цвет градиента (конец)</label>
-            <input type="color" name="gradientEndColor" value="${h.gradientSettings?.endColor || "#000000"}">
+            ${colorField("gradientEndColor", "Цвет градиента (конец)", h.gradientSettings?.endColor || "#000000")}
           </div>
         </div>
-        <div class="form-group">
-          <label>Прозрачность градиента</label>
-          <input type="range" name="gradientOpacity" min="0" max="1" step="0.1" value="${h.gradientSettings?.opacity || 0.5}">
+        <div class="form-group gradient-opacity-control">
+          <label for="gradient-opacity-range">Прозрачность градиента</label>
+          <div class="gradient-opacity-row">
+            <input type="range" id="gradient-opacity-range" name="gradientOpacity" min="0" max="1" step="0.1" value="${Number.isFinite(Number(h.gradientSettings?.opacity)) ? Number(h.gradientSettings.opacity) : 0.5}">
+            <div class="gradient-opacity-value-wrap">
+              <input type="number" id="gradient-opacity-percent" name="gradientOpacityPercent" min="0" max="100" step="10" value="${Math.round((Number.isFinite(Number(h.gradientSettings?.opacity)) ? Number(h.gradientSettings.opacity) : 0.5) * 100)}" inputmode="numeric" aria-label="Прозрачность градиента, процентов">
+              <span aria-hidden="true">%</span>
+            </div>
+          </div>
         </div>
       </div>
       <div class="form-actions">
@@ -590,12 +701,10 @@
           </div>
         </div>
         <div class="form-group form-group-full">
-          <label for="promo-background-color">Цвет фона (если нет изображения)</label>
-          <input type="color" id="promo-background-color" name="backgroundColor" value="${p.backgroundColor || "#e8a87c"}">
+          ${colorField("backgroundColor", "Цвет фона (если нет изображения)", p.backgroundColor || "#e8a87c", "promo-background-color")}
         </div>
         <div class="form-group form-group-full">
-          <label for="promo-text-color">Цвет текста</label>
-          <input type="color" id="promo-text-color" name="textColor" value="${p.textColor || "#333333"}">
+          ${colorField("textColor", "Цвет текста", p.textColor || "#333333", "promo-text-color")}
         </div>
         <div class="form-group form-group-full">
           <label>Фотографии акции (первое фото — главное)</label>
@@ -1149,6 +1258,7 @@
 
 		switch (action) {
 			case "save":
+				if (!validateColorFields(e.target.dataset.type)) break;
 				await saveData(e.target.dataset.type);
 				break;
 			case "deletePromoBackground":
@@ -1571,10 +1681,9 @@
 						startColor: content.querySelector('[name="gradientStartColor"]')
 							?.value,
 						endColor: content.querySelector('[name="gradientEndColor"]')?.value,
-						opacity:
-							parseFloat(
-								content.querySelector('[name="gradientOpacity"]')?.value,
-							) || 0.5,
+						opacity: Number.isFinite(parseFloat(content.querySelector('[name="gradientOpacity"]')?.value))
+							? parseFloat(content.querySelector('[name="gradientOpacity"]')?.value)
+							: 0.5,
 					},
 				};
 				break;
@@ -2829,12 +2938,11 @@
 		const preset = data.settings.colorPresets.find((p) => p.name === name);
 		if (preset) {
 			const content = document.getElementById("content");
-			content.querySelector('[name="primary"]').value = preset.colors.primary;
-			content.querySelector('[name="primaryHover"]').value =
-				preset.colors.primaryHover;
-			content.querySelector('[name="bg"]').value = preset.colors.bg;
-			content.querySelector('[name="text"]').value = preset.colors.text;
-			content.querySelector('[name="cardBg"]').value = preset.colors.cardBg;
+			setColorControl(content.querySelector('[name="primary"]')?.closest('[data-color-control]'), preset.colors.primary);
+			setColorControl(content.querySelector('[name="primaryHover"]')?.closest('[data-color-control]'), preset.colors.primaryHover);
+			setColorControl(content.querySelector('[name="bg"]')?.closest('[data-color-control]'), preset.colors.bg);
+			setColorControl(content.querySelector('[name="text"]')?.closest('[data-color-control]'), preset.colors.text);
+			setColorControl(content.querySelector('[name="cardBg"]')?.closest('[data-color-control]'), preset.colors.cardBg);
 
 			document
 				.querySelectorAll(".color-preset")
