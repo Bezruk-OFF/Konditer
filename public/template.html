@@ -222,7 +222,7 @@
           <div class="promo-copy">
             <h2><%= promo.title %></h2>
             <p class="promo-text-content"><%= promo.text %></p>
-            <a href="#catalog" class="btn btn-primary" data-stats="promo-click"><%= promo.buttonText || (settings.ctaTexts && settings.ctaTexts.promoButton) || 'Заказать' %></a>
+            <button type="button" class="btn btn-primary" data-open-contact data-stats="promo-click"><%= promo.buttonText || (settings.ctaTexts && settings.ctaTexts.promoButton) || 'Заказать' %></button>
           </div>
         </div>
       </div>

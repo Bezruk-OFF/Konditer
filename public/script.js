@@ -772,6 +772,8 @@
 		if (!contactBtn || !contactPopover) return;
 
 		// Открытие поповера
+		document.querySelector('[data-open-contact][data-stats="promo-click"]')?.addEventListener("click", openContactPopover);
+
 		contactBtn.addEventListener("click", (e) => {
 			e.preventDefault();
 			e.stopPropagation();
