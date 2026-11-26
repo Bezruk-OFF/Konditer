@@ -580,7 +580,7 @@ ol {
 	position: relative;
 	z-index: 1;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+	grid-template-columns: minmax(0, 1fr) minmax(260px, 2fr);
 	align-items: center;
 	gap: 40px;
 	max-width: 1200px;
@@ -592,9 +592,9 @@ ol {
 	text-align: left;
 }
 
-.promo-copy h2 {
+/* .promo-copy h2 {
 	text-align: center;
-}
+} */
 
 .promo-gallery {
 	min-width: 0;
@@ -1355,13 +1355,16 @@ ol {
 	line-height: 1.8;
 }
 
+.about-channels {
+	margin-top: 32px;
+}
+
 .about-channel {
-	margin-top: 20px;
-	padding: 15px;
-	background: var(--card-bg);
-	border-radius: 8px;
+	margin: 0 0 8px;
 	color: var(--primary);
-	font-weight: 500;
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
 }
 
 @media (max-width: 768px) {

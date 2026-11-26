@@ -394,15 +394,16 @@
           <% } %>
           <div class="about-text">
             <p class="about-text-content"><%= about.text %></p>
-            <% if (about.channelCaption) { %>
-              <p class="about-channel"><%= about.channelCaption %></p>
-            <% } %>
             <% const channels = settings.channels || {}; %>
             <% const hasChannels = channels.whatsapp || channels.telegram || channels.instagram || channels.vk || channels.max || channels.ok; %>
             <% if (hasChannels) { %>
-              <div class="about-social">
-                <% if (channels.telegram) { %>
-                  <a href="<%= channels.telegram %>" target="_blank" rel="noopener" class="social-link" data-platform="telegram" title="Telegram">
+              <div class="about-channels">
+                <% if (about.channelCaption) { %>
+                  <p class="about-channel"><%= about.channelCaption %></p>
+                <% } %>
+                <div class="about-social">
+                  <% if (channels.telegram) { %>
+                    <a href="<%= channels.telegram %>" target="_blank" rel="noopener" class="social-link" data-platform="telegram" title="Telegram">
                     <%- renderSocialIcon('telegram') %><span>Мой канал в Telegram</span>
                   </a>
                 <% } %>
@@ -431,6 +432,7 @@
                     <%- renderSocialIcon('ok') %><span>Моя страница в Одноклассниках</span>
                   </a>
                 <% } %>
+                </div>
               </div>
             <% } %>
           </div>
