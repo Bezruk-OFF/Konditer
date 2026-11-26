@@ -78,10 +78,13 @@
             "/img/uploads/desserts/1794468785719-ez0muuoikdb.webp"
           ],
           "categoryId": "cat1",
-          "slug": "десерт-5",
+          "slug": "desert-5",
           "isArchived": false,
           "order": 0,
-          "id": "des1787734667647"
+          "id": "des1787734667647",
+          "oldSlugs": [
+            "десерт-5"
+          ]
         },
         {
           "name": "торт",
@@ -99,10 +102,13 @@
             "/img/uploads/desserts/1795014445789-azcgrhe77o6.webp"
           ],
           "categoryId": "cat1",
-          "slug": "торт",
+          "slug": "tort",
           "isArchived": false,
           "order": 1,
-          "id": "des1788165525761"
+          "id": "des1788165525761",
+          "oldSlugs": [
+            "торт"
+          ]
         },
         {
           "name": "Молочная девочка",
@@ -119,10 +125,13 @@
             "/img/uploads/desserts/1795014467138-5iyz1joyhia.webp"
           ],
           "categoryId": "cat1",
-          "slug": "молочная-девочка",
+          "slug": "molochnaya-devochka",
           "isArchived": false,
           "order": 2,
-          "id": "des1788165545015"
+          "id": "des1788165545015",
+          "oldSlugs": [
+            "молочная-девочка"
+          ]
         },
         {
           "id": "des1",
@@ -138,10 +147,13 @@
             "/img/uploads/desserts/1795014483114-1fh7wfuhqlb.webp"
           ],
           "categoryId": "cat1",
-          "slug": "наполеон",
+          "slug": "napoleon",
           "isAvailable": true,
           "isArchived": false,
-          "order": 3
+          "order": 3,
+          "oldSlugs": [
+            "наполеон"
+          ]
         }
       ]
     },
@@ -165,10 +177,13 @@
             "/img/uploads/desserts/1795014494995-5ufc6trxkdj.webp"
           ],
           "categoryId": "cat1787802567102",
-          "slug": "десерт-3",
+          "slug": "desert-3",
           "isArchived": false,
           "order": 0,
-          "id": "des1787802652081"
+          "id": "des1787802652081",
+          "oldSlugs": [
+            "десерт-3"
+          ]
         }
       ]
     },
@@ -193,10 +208,13 @@
             "/img/uploads/desserts/1787811824242-v1w41xm39pt.webp"
           ],
           "categoryId": "cat1787718691321",
-          "slug": "торт-3",
+          "slug": "tort-3",
           "isArchived": false,
           "order": 0,
-          "id": "des1787719331961"
+          "id": "des1787719331961",
+          "oldSlugs": [
+            "торт-3"
+          ]
         }
       ]
     }

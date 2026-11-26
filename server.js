@@ -13,7 +13,7 @@ const crypto = require("crypto");
 const config = require("./config");
 const { convertToWebP } = require("./utils/imageConverter");
 const { renderIndex } = require("./utils/renderer");
-const { slugify } = require("./utils/slugify");
+const { slugify, syncDessertSlugs } = require("./utils/slugify");
 
 const app = express();
 
@@ -245,7 +245,19 @@ app.put("/api/admin/reviews-settings", (req, res) => {
 	});
 });
 
-app.put("/api/admin/catalog", createUpdateHandler("catalog"));
+app.put("/api/admin/catalog", (req, res) => {
+	if (!checkAuth(req)) {
+		return res.status(401).json({ error: "Не авторизован" });
+	}
+	const db = readDB();
+	db.catalog = req.body;
+	// Серверный slugify — источник истины: уникальные slug + история старых
+	syncDessertSlugs(db.catalog);
+	saveDB(db);
+	renderIndex(db)
+		.then(() => res.json({ success: true, catalog: db.catalog }))
+		.catch((err) => res.status(500).json({ error: err.message }));
+});
 app.put("/api/admin/portfolio", (req, res) => {
 	if (!checkAuth(req)) {
 		return res.status(401).json({ error: "Не авторизован" });
@@ -1204,6 +1216,9 @@ app.get("/sitemap.xml", (req, res) => {
 
 	// Home page
 	xml += `  <url><loc>${domain}/</loc></url>\n`;
+	SECTION_SLUGS.forEach((s) => {
+		xml += `  <url><loc>${domain}/${s}</loc></url>\n`;
+	});
 
 	// Desserts
 	db.catalog.forEach((cat) => {
@@ -1221,9 +1236,58 @@ app.get("/sitemap.xml", (req, res) => {
 });
 
 // ============ CATALOG ROUTE ============
-// GET /catalog/:slug
-app.get("/catalog/:slug", (req, res) => {
+const SECTION_SLUGS = ["catalog", "promo", "portfolio", "faq", "reviews", "about", "contacts"];
+
+function sendIndex(res) {
 	res.sendFile(path.join(__dirname, "public", "index.html"));
+}
+
+function send404(res) {
+	res.status(404).sendFile(path.join(__dirname, "public", "404.html"));
+}
+
+// Главная страница
+app.get("/", (req, res) => sendIndex(res));
+
+// Секции: /catalog, /portfolio, /faq, /contacts ...
+app.get("/:section", (req, res, next) => {
+	if (!SECTION_SLUGS.includes(req.params.section)) return next();
+	sendIndex(res);
+});
+
+// Десерт: /catalog/:slug (старый slug -> 301 на актуальный)
+app.get("/catalog/:slug", (req, res) => {
+	const slug = req.params.slug;
+	const desserts = readDB().catalog.flatMap((c) => c.desserts || []);
+	const available = (d) => !d.isArchived && d.isAvailable !== false;
+
+	if (desserts.some((d) => available(d) && d.slug === slug)) return sendIndex(res);
+
+	const moved = desserts.find(
+		(d) => available(d) && Array.isArray(d.oldSlugs) && d.oldSlugs.includes(slug),
+	);
+	if (moved) return res.redirect(301, `/catalog/${encodeURIComponent(moved.slug)}`);
+
+	send404(res);
+});
+
+// Категория портфолио: /portfolio/:category (slug от названия)
+app.get("/portfolio/:category", (req, res) => {
+	const db = readDB();
+	const cats = (db.portfolio && db.portfolio.categories) || [];
+	const found = cats.some(
+		(c) => c.isVisible !== false && !c.isArchived && slugify(c.name || "") === req.params.category,
+	);
+	if (found) return sendIndex(res);
+	send404(res);
+});
+
+// 404 — последним, после статики и /api
+app.use((req, res) => {
+	if (req.path.startsWith("/api/") || path.extname(req.path)) {
+		return res.status(404).type("text/plain").send("Not found");
+	}
+	send404(res);
 });
 
 // ============ CRON ============
@@ -1285,6 +1349,8 @@ app.listen(config.port, "0.0.0.0", () => {
 				});
 			}
 		});
+		// Slug десертов: проставить/привести к виду slugify(name), уникальные
+		syncDessertSlugs(db.catalog);
 		saveDB(db);
 	}
 

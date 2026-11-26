@@ -103,7 +103,7 @@
           });
           
           visibleSections.forEach(sec => { %>
-            <a href="#<%= sec %>"><%= menuLabels[sec] %></a>
+            <a href="/<%= sec %>" data-route><%= menuLabels[sec] %></a>
         <% }); %>
       </nav>
       
@@ -176,7 +176,7 @@
       <div class="container hero-content">
         <h1><%= hero.title %></h1>
         <p class="hero-subtitle-text"><%= hero.subtitle %></p>
-        <a href="#catalog" class="btn btn-primary"><%= hero.buttonText || (settings.ctaTexts && settings.ctaTexts.heroButton) || 'Смотреть каталог' %></a>
+        <a href="/catalog" data-route class="btn btn-primary"><%= hero.buttonText || (settings.ctaTexts && settings.ctaTexts.heroButton) || 'Смотреть каталог' %></a>
       </div>
     </section>
     <% } %>
@@ -440,7 +440,7 @@
       <% } %>
     <% }); %>
 
-  <footer class="footer">
+  <footer class="footer" id="contacts">
     <div class="container">
       <div class="footer-content">
         <div class="footer-info">

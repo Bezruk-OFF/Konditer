@@ -27,4 +27,43 @@ function slugify(text) {
     });
 }
 
-module.exports = { slugify };
+/**
+ * Приводит slug всех десертов каталога к актуальному виду:
+ * slug = slugify(name), уникальный по всему каталогу (суффикс -2, -3...).
+ * Прежние slug сохраняются в dessert.oldSlugs для редиректов.
+ * @param {Array} catalog - db.catalog
+ * @returns {boolean} true, если что-то изменилось
+ */
+function syncDessertSlugs(catalog) {
+  const desserts = [];
+  (catalog || []).forEach((cat) => (cat.desserts || []).forEach((d) => desserts.push(d)));
+
+  const taken = new Set();
+  let changed = false;
+
+  desserts.forEach((d) => {
+    const base = slugify(d.name || '').replace(/^-+|-+$/g, '') || `dessert-${d.id}`;
+    let slug = base;
+    let n = 2;
+    while (taken.has(slug)) slug = `${base}-${n++}`;
+    taken.add(slug);
+
+    if (d.slug !== slug) {
+      if (d.slug) {
+        d.oldSlugs = Array.isArray(d.oldSlugs) ? d.oldSlugs : [];
+        if (!d.oldSlugs.includes(d.slug)) d.oldSlugs.push(d.slug);
+      }
+      d.slug = slug;
+      changed = true;
+    }
+    if (Array.isArray(d.oldSlugs)) {
+      const before = d.oldSlugs.length;
+      d.oldSlugs = d.oldSlugs.filter((s) => s !== slug);
+      if (d.oldSlugs.length !== before) changed = true;
+    }
+  });
+
+  return changed;
+}
+
+module.exports = { slugify, syncDessertSlugs };

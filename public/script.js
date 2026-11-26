@@ -20,7 +20,6 @@
 			initLightbox();
 			initModal();
 			initScrollTop();
-			initRouting();
 			initContactTracking();
 			initContactPopover();
 			initMobileMenu();
@@ -33,6 +32,9 @@
 			if (siteData.catalog && siteData.catalog.length) {
 				showCategory(siteData.catalog[0].id);
 			}
+
+			// Роутер — после рендера и загрузки данных (deep link: /catalog/<slug>)
+			initRouting();
 
 			// Качество визита (с задержкой для отсеивания ботов)
 			setTimeout(sendQualityVisit, 3000);
@@ -522,15 +524,30 @@
 					return;
 				}
 
-				const dessertId = card.dataset.id;
-				const dessert = findDessert(dessertId);
+				const dessert = findDessert(card.dataset.id);
 				if (!dessert) return;
 
-				sendStats(`/api/stats/dessert/${dessertId}/view`);
-				track("dessert_open", { id: dessertId, label: dessert.name });
-				openDessertModal(dessert);
+				// URL меняется через роутер; показ и аналитика — в applyRoute()
+				navigate(dessertPath(dessert), { state: { route: "dessert" } });
 			});
 		});
+
+		// Закрытие: через историю браузера, чтобы «Назад» вёл себя согласованно
+		function requestCloseModal() {
+			if (history.state?.route === "dessert") {
+				history.back();
+			} else {
+				if (location.pathname !== "/catalog") history.replaceState({}, "", "/catalog");
+				closeDessertModal();
+			}
+		}
+
+		modalApi = {
+			open: openDessertModal,
+			close: closeDessertModal,
+			isOpen: () => modal.classList.contains("active"),
+			currentId: () => currentDessertId,
+		};
 
 		function openDessertModal(dessert) {
 			currentActivePhotoIndex = 0;
@@ -625,7 +642,7 @@
 					e.stopPropagation();
 					track("order_click", { id: String(currentDessertId ?? ""), label: currentDessertName });
 					// Сначала закрываем модалку
-					closeDessertModal();
+					requestCloseModal();
 					// Затем открываем поповер с небольшой задержкой
 					setTimeout(() => {
 						openContactPopoverDirect();
@@ -640,17 +657,17 @@
 			currentDessertPhotos = [];
 		}
 
-		closeBtn?.addEventListener("click", closeDessertModal);
+		closeBtn?.addEventListener("click", requestCloseModal);
 
 		modal.addEventListener("click", (e) => {
 			if (e.target === modal) {
-				closeDessertModal();
+				requestCloseModal();
 			}
 		});
 
 		document.addEventListener("keydown", (e) => {
 			if (e.key === "Escape" && modal.classList.contains("active")) {
-				closeDessertModal();
+				requestCloseModal();
 			}
 		});
 	}
@@ -701,18 +718,145 @@
 	}
 
 	// ============ РОУТИНГ (SPA) ============
-	function initRouting() {
-		// History API - обновление URL при открытии модалки
-		window.addEventListener("popstate", (e) => {
-			if (e.state?.dessertId) {
-				const card = document.querySelector(
-					`.dessert-card[data-id="${e.state.dessertId}"]`,
-				);
-				if (card) {
-					card.scrollIntoView({ behavior: "smooth", block: "center" });
-				}
+	const ROUTE_SECTIONS = ["catalog", "promo", "portfolio", "faq", "reviews", "about", "contacts"];
+	let modalApi = null;
+	let routing = false; // true, пока роутер сам кликает по элементам
+
+	// Тот же алгоритм, что utils/slugify.js на сервере
+	function slugify(text) {
+		const map = {
+			а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "j",
+			к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
+			х: "h", ц: "c", ч: "ch", ш: "sh", щ: "shch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
+		};
+		return String(text)
+			.toLowerCase()
+			.trim()
+			.replace(/\s+/g, "-")
+			.replace(/-+/g, "-")
+			.replace(/[^a-zа-яё0-9-]/g, "")
+			.replace(/[а-яё]/g, (ch) => map[ch] ?? ch);
+	}
+
+	function dessertPath(dessert) {
+		return `/catalog/${encodeURIComponent(dessert.slug)}`;
+	}
+
+	function findDessertBySlug(slug) {
+		for (const cat of siteData?.catalog || []) {
+			const dessert = cat.desserts?.find((d) => d.slug === slug);
+			if (dessert) return { dessert, catId: cat.id };
+		}
+		return null;
+	}
+
+	function parseRoute(pathname) {
+		const [section = "", sub = ""] = pathname
+			.split("/")
+			.filter(Boolean)
+			.map((p) => { try { return decodeURIComponent(p); } catch { return p; } });
+		return { section, sub };
+	}
+
+	// pushState + применение маршрута (без перезагрузки страницы)
+	function navigate(url, { replace = false, state = {} } = {}) {
+		if (url !== location.pathname + location.search) {
+			history[replace ? "replaceState" : "pushState"](state, "", url);
+		}
+		applyRoute();
+	}
+
+	// Приводит страницу в соответствие с текущим адресом (идемпотентно, историю не пишет)
+	function applyRoute() {
+		const { section, sub } = parseRoute(location.pathname);
+		const modalWasOpen = !!modalApi?.isOpen();
+
+		if (section === "catalog" && sub) {
+			const found = findDessertBySlug(sub);
+			if (!found) return navigate("/catalog", { replace: true });
+
+			const activeTab = document.querySelector(".catalog-tabs .tab-btn.active");
+			if (activeTab?.dataset.category !== found.catId) showCategory(found.catId);
+
+			if (!modalWasOpen || modalApi.currentId() !== found.dessert.id) {
+				track("catalog_view", {}, "catalog_view");
+				sendStats(`/api/stats/dessert/${found.dessert.id}/view`);
+				track("dessert_open", { id: found.dessert.id, label: found.dessert.name });
+				modalApi?.open(found.dessert);
 			}
+			document
+				.querySelector(`.dessert-card[data-id="${found.dessert.id}"]`)
+				?.scrollIntoView({ behavior: "smooth", block: "center" });
+			return;
+		}
+
+		if (modalWasOpen) modalApi.close();
+
+		if (!section) {
+			if (!modalWasOpen) window.scrollTo({ top: 0, behavior: "smooth" });
+			return;
+		}
+		if (!ROUTE_SECTIONS.includes(section)) return;
+
+		if (section === "catalog") track("catalog_view", {}, "catalog_view");
+		if (section === "portfolio" && sub) {
+			const btn = [...document.querySelectorAll(".portfolio-cat-btn")].find(
+				(b) => slugify(b.querySelector(".portfolio-cat-name")?.textContent || "") === sub,
+			);
+			if (btn && !btn.classList.contains("active")) {
+				routing = true;
+				btn.click();
+				routing = false;
+			}
+		}
+		// Закрытие карточки кнопкой «Назад» не должно прокручивать страницу
+		if (!modalWasOpen) {
+			document.getElementById(section)?.scrollIntoView({ behavior: "smooth", block: "start" });
+		}
+	}
+
+	function initRouting() {
+		// Ссылки навигации — через pushState
+		document.addEventListener("click", (e) => {
+			const link = e.target.closest("a[href^='/']");
+			if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+			if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+			const { section } = parseRoute(new URL(link.href, location.origin).pathname);
+			if (section && !ROUTE_SECTIONS.includes(section)) return; // /admin и т.п.
+			e.preventDefault();
+			navigate(link.getAttribute("href"));
 		});
+
+		// Категории портфолио меняют адрес на /portfolio/<slug>
+		document.querySelectorAll(".portfolio-cat-btn").forEach((btn) =>
+			btn.addEventListener("click", () => {
+				if (routing) return;
+				const name = btn.querySelector(".portfolio-cat-name")?.textContent || "";
+				const url = `/portfolio/${encodeURIComponent(slugify(name))}`;
+				if (location.pathname !== url) history.pushState({}, "", url);
+			}),
+		);
+		document
+			.querySelectorAll("#portfolio-category-close, #portfolio-category-close-top")
+			.forEach((btn) =>
+				btn.addEventListener("click", () => {
+					if (location.pathname !== "/portfolio") history.replaceState({}, "", "/portfolio");
+				}),
+			);
+
+		// Назад/Вперёд
+		window.addEventListener("popstate", applyRoute);
+
+		// Старые хэш-ссылки: /#catalog -> /catalog
+		const handleLegacyHash = () => {
+			const id = location.hash.replace(/^#/, "");
+			if (!id || !ROUTE_SECTIONS.includes(id)) return false;
+			history.replaceState({}, "", `/${id}`);
+			applyRoute();
+			return true;
+		};
+		window.addEventListener("hashchange", handleLegacyHash);
+		if (!handleLegacyHash()) applyRoute();
 	}
 
 	// ============ ТРЕКИНГ КЛИКОВ ПО СВЯЗИ ============
@@ -966,7 +1110,7 @@
 			}, { threshold: 0.2 });
 			io.observe(catalog);
 		}
-		document.querySelectorAll('a[href="#catalog"]').forEach((a) => a.addEventListener("click", trackCatalog));
+		document.querySelectorAll('a[href="/catalog"]').forEach((a) => a.addEventListener("click", trackCatalog));
 
 		// Контакты: чаты/каналы соцсетей и телефон
 		document.addEventListener("click", (e) => {
