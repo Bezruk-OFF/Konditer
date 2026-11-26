@@ -1,0 +1,267 @@
+[
+  {
+    "type": "dessert_open",
+    "visitId": "mww8gtqa9laa0wyo",
+    "ts": 1795619362845,
+    "id": "des1787734667647",
+    "label": "Десерт 5"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mww8gtqa9laa0wyo",
+    "ts": 1795619368662,
+    "id": "des1788165525761",
+    "label": "торт"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mww8gtqa9laa0wyo",
+    "ts": 1795619371474,
+    "id": "des1788165545015",
+    "label": "Молочная девочка"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mww8gtqa9laa0wyo",
+    "ts": 1795619467088,
+    "id": "des1788165525761",
+    "label": "торт"
+  },
+  {
+    "type": "visit",
+    "visitId": "mwwase4nn06i3ugu",
+    "ts": 1795621683335,
+    "device": "desktop"
+  },
+  {
+    "type": "visit",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698729985,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698729988
+  },
+  {
+    "type": "reviews_view",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698756674
+  },
+  {
+    "type": "faq_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698758909,
+    "id": "faq1788330743824",
+    "label": "Вопрос"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698762139,
+    "id": "port1788168387721",
+    "label": "торт 1"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698763914,
+    "id": "port1788168424566",
+    "label": "Новогодние десерты"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698765167,
+    "id": "port1788168387721",
+    "label": "торт 1"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698765594,
+    "id": "port1788168424566",
+    "label": "Новогодние десерты"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698766113,
+    "id": "port1788168387721",
+    "label": "торт 1"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698766808,
+    "id": "port1788168424566",
+    "label": "Новогодние десерты"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698772606,
+    "id": "des1787734667647",
+    "label": "Десерт 5"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698778244,
+    "id": "des1787734667647",
+    "label": "Десерт 5"
+  },
+  {
+    "type": "promo_click",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698785161
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698797930,
+    "id": "des1787734667647",
+    "label": "Десерт 5"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698804954,
+    "id": "des1787734667647",
+    "label": "Десерт 5"
+  },
+  {
+    "type": "order_click",
+    "visitId": "mwxknrpdywls9dn1",
+    "ts": 1795698812457,
+    "id": "des1788165525761",
+    "label": "торт"
+  },
+  {
+    "type": "visit",
+    "visitId": "mwxr6riecr1st5zc",
+    "ts": 1795709693894,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxr6riecr1st5zc",
+    "ts": 1795710657636
+  },
+  {
+    "type": "visit",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795711606408,
+    "device": "ios"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795711606411
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795712240640
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795712399490
+  },
+  {
+    "type": "reviews_view",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795712807106
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795713174690
+  },
+  {
+    "type": "promo_click",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795713355764
+  },
+  {
+    "type": "promo_click",
+    "visitId": "mwxsbr7spyrntbrp",
+    "ts": 1795713373451
+  },
+  {
+    "type": "visit",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795713830365,
+    "device": "ios"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795713868690
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795714109006,
+    "id": "port1788168387721",
+    "label": "торт 1"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795714110631,
+    "id": "port1788168387721",
+    "label": "торт 1"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795714111346,
+    "id": "port1788168424566",
+    "label": "Новогодние десерты"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795714111968,
+    "id": "port1788168336268",
+    "label": "торт 3"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795714112462,
+    "id": "port1788168387721",
+    "label": "торт 1"
+  },
+  {
+    "type": "reviews_view",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795714384813
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795715384322
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mwxtnf8dx43xzqgx",
+    "ts": 1795715398207,
+    "kind": "channel",
+    "network": "telegram"
+  },
+  {
+    "type": "visit",
+    "visitId": "mwxux4g230eye5qf",
+    "ts": 1795715962562,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mwxux4g230eye5qf",
+    "ts": 1795715965540
+  }
+]

@@ -414,6 +414,7 @@ ol {
 	fill: var(--primary);
 	transition: fill 180ms ease;
 }
+
 .icon-max__bg--glow {
 	fill: transparent;
 	transition: fill 180ms ease;
@@ -424,6 +425,7 @@ ol {
 .contact-chat-btn[data-platform="max"]:hover .icon-max__bg--main {
 	fill: url(#mx-main);
 }
+
 .social-link[data-platform="max"]:hover .icon-max__bg--glow,
 .contact-chat-btn[data-platform="max"]:hover .icon-max__bg--glow {
 	fill: url(#mx-glow);
@@ -434,6 +436,7 @@ ol {
 	fill: var(--primary);
 	transition: fill 180ms ease;
 }
+
 .icon-instagram__bg--glow {
 	fill: transparent;
 	transition: fill 180ms ease;
@@ -444,6 +447,7 @@ ol {
 .contact-chat-btn[data-platform="instagram"]:hover .icon-instagram__bg--main {
 	fill: url(#ig-main);
 }
+
 .social-link[data-platform="instagram"]:hover .icon-instagram__bg--glow,
 .contact-chat-btn[data-platform="instagram"]:hover .icon-instagram__bg--glow {
 	fill: url(#ig-glow);
@@ -1157,7 +1161,7 @@ ol {
 .review-card {
 	flex: 0 0 calc((100% - 50px) / 3);
 	min-width: 0;
-	aspect-ratio: 3 / 4;
+	aspect-ratio: 9 / 16;
 	height: auto;
 	min-height: 0;
 	scroll-snap-align: start;

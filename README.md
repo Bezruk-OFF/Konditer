@@ -14,7 +14,7 @@ npm install
 
 ```javascript
 module.exports = {
-  port: 3001,                    // Порт сервера
+  port: 3002,                    // Порт сервера
   adminPassword: 'admin123',     // Пароль для админки (смените!)
   paths: {
     data: './data',
@@ -37,8 +37,8 @@ npm start
 ```
 
 После запуска:
-- **Сайт:** http://localhost:3001
-- **Админка:** http://localhost:3001/admin (пароль: admin123)
+- **Сайт:** http://localhost:3002
+- **Админка:** http://localhost:3002/admin (пароль: admin123)
 
 ## 📱 Возможности
 
@@ -109,7 +109,7 @@ sudo certbot --nginx -d your-domain.com
 ## 📂 Структура проекта
 
 ```
-konditer_2/
+konditer_2.1/
 ├── config.js          # Конфигурация
 ├── server.js          # Express сервер
 ├── package.json
