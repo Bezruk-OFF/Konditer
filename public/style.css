@@ -603,7 +603,7 @@ ol {
 .promo-gallery-main {
 	display: block;
 	width: 100%;
-	height: 360px;
+	aspect-ratio: 3 / 4;
 	padding: 0;
 	overflow: hidden;
 	border-radius: var(--border-radius);
@@ -665,10 +665,6 @@ ol {
 
 	.promo-gallery {
 		grid-row: 2;
-	}
-
-	.promo-gallery-main {
-		height: min(70vw, 360px);
 	}
 }
 
