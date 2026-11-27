@@ -555,11 +555,12 @@
         <div class="form-group form-group-full">
           <label>Фоновое изображение</label>
           <div class="image-upload">
-            <img src="${h.backgroundImage || ""}" class="image-preview" id="hero-bg-preview" alt="Background">
-            <div>
+            <img src="${h.backgroundImage || ""}" class="image-preview ${h.backgroundImage ? "" : "hidden"}" id="hero-bg-preview" alt="Background">
+            <div class="image-upload-buttons">
               <input type="hidden" name="heroBackgroundImage" value="${h.backgroundImage || ""}">
               <input type="file" id="hero-bg-input" accept="image/*" style="display:none">
               <button type="button" class="btn btn-secondary" onclick="document.getElementById('hero-bg-input').click()">Загрузить</button>
+              <button type="button" class="btn btn-danger" data-action="deleteHeroBackground" ${h.backgroundImage ? "" : "hidden"}>Удалить фоновое изображение</button>
             </div>
           </div>
         </div>
@@ -1663,6 +1664,9 @@
 			case "deletePromoBackground":
 				await deleteImage("promoBackgroundImage", "promo-bg-preview");
 				e.target.hidden = true;
+				break;
+			case "deleteHeroBackground":
+				await deleteHeroBackground();
 				break;
 			case "addPromoPhotos":
 				document.getElementById("promo-photos-input")?.click();
@@ -3297,6 +3301,12 @@
 					const deleteButton = document.querySelector('[data-action="deletePromoBackground"]');
 					if (deleteButton) deleteButton.hidden = false;
 				}
+				if (fieldName === "heroBackgroundImage") {
+					const deleteButton = document.querySelector('[data-action="deleteHeroBackground"]');
+					if (deleteButton) deleteButton.hidden = false;
+					const heroPreview = document.getElementById(previewId);
+					if (heroPreview) heroPreview.classList.remove("hidden");
+				}
 				if (typeof onSuccess === "function") {
 					onSuccess(json.url);
 				}
@@ -3332,6 +3342,33 @@
 			preview.removeAttribute("src");
 		}
 	};
+
+	async function deleteHeroBackground() {
+		const button = document.querySelector('[data-action="deleteHeroBackground"]');
+		const preview = document.getElementById("hero-bg-preview");
+		const input = document.querySelector('[name="heroBackgroundImage"]');
+		if (!input?.value) return;
+
+		if (button) button.disabled = true;
+		try {
+			const response = await fetch("/api/admin/hero-background", {
+				method: "DELETE",
+			});
+			if (!response.ok) throw new Error("Не удалось удалить фоновое изображение");
+
+			input.value = "";
+			preview?.removeAttribute("src");
+			preview?.classList.add("hidden");
+			if (button) button.hidden = true;
+			if (data?.hero) data.hero.backgroundImage = "";
+			showToast("Фоновое изображение Hero удалено");
+		} catch (err) {
+			console.error("Hero background deletion failed:", err);
+			showToast(err.message || "Ошибка удаления изображения", "error");
+		} finally {
+			if (button) button.disabled = false;
+		}
+	}
 
 	window.applyColorPreset = (name) => {
 		const preset = data.settings.colorPresets.find((p) => p.name === name);

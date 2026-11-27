@@ -403,6 +403,10 @@ body {
 	background: var(--bg-secondary);
 }
 
+.image-preview.hidden {
+	display: none;
+}
+
 .image-preview[src] {
 	border-style: solid;
 }
@@ -1381,8 +1385,18 @@ body {
 
 .image-upload-buttons {
 	display: flex;
+	align-items: center;
 	gap: 8px;
 	margin-top: 8px;
+	flex-wrap: wrap;
+}
+
+.image-upload-buttons [hidden] {
+	display: none;
+}
+
+.image-upload-buttons .btn {
+	min-height: 44px;
 }
 
 /* Drag handle */

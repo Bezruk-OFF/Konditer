@@ -45,7 +45,15 @@ function saveDB(data) {
 // Безопасное удаление файла (не вызывает ошибку если файла нет)
 function safeDeleteFile(relativePath) {
 	if (!relativePath) return;
-	const fullPath = path.join(__dirname, "public", relativePath);
+	const normalizedPath = String(relativePath).replace(/\\/g, "/");
+	if (!normalizedPath.startsWith("/img/uploads/") && !normalizedPath.startsWith("/img/qr/")) {
+		throw new Error("Недопустимый путь к загружаемому файлу");
+	}
+	const publicRoot = path.resolve(__dirname, "public");
+	const fullPath = path.resolve(publicRoot, `.${normalizedPath}`);
+	if (fullPath !== publicRoot && !fullPath.startsWith(`${publicRoot}${path.sep}`)) {
+		throw new Error("Недопустимый путь к загружаемому файлу");
+	}
 	if (fs.existsSync(fullPath)) {
 		fs.unlinkSync(fullPath);
 	}
@@ -553,6 +561,27 @@ app.delete("/api/settings/about-photo", (req, res) => {
 	renderIndex(db).then(() => {
 		res.json({ success: true });
 	});
+});
+
+// DELETE /api/admin/hero-background
+app.delete("/api/admin/hero-background", async (req, res) => {
+	if (!checkAuth(req)) {
+		return res.status(401).json({ error: "Не авторизован" });
+	}
+
+	try {
+		const db = readDB();
+		if (db.hero?.backgroundImage) {
+			safeDeleteFile(db.hero.backgroundImage);
+			db.hero.backgroundImage = "";
+		}
+
+		saveDB(db);
+		await renderIndex(db);
+		res.json({ success: true });
+	} catch (err) {
+		res.status(500).json({ error: err.message });
+	}
 });
 
 // DELETE /api/admin/settings/qr/:type
