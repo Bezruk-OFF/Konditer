@@ -31,6 +31,7 @@ function isBot(req) {
 
 // ============ УТИЛИТЫ ============
 const DATA_PATH = path.join(__dirname, config.paths.data, "database.json");
+const PUBLIC_ROOT = path.resolve(__dirname, config.paths.public);
 
 // Читать базу данных
 function readDB() {
@@ -46,16 +47,23 @@ function saveDB(data) {
 function safeDeleteFile(relativePath) {
 	if (!relativePath) return;
 	const normalizedPath = String(relativePath).replace(/\\/g, "/");
-	if (!normalizedPath.startsWith("/img/uploads/") && !normalizedPath.startsWith("/img/qr/")) {
+	if (
+		!normalizedPath.startsWith("/img/uploads/") &&
+		!normalizedPath.startsWith("/img/qr/")
+	) {
 		throw new Error("Недопустимый путь к загружаемому файлу");
 	}
-	const publicRoot = path.resolve(__dirname, "public");
-	const fullPath = path.resolve(publicRoot, `.${normalizedPath}`);
-	if (fullPath !== publicRoot && !fullPath.startsWith(`${publicRoot}${path.sep}`)) {
+	const fullPath = path.resolve(PUBLIC_ROOT, `.${normalizedPath}`);
+	if (
+		fullPath === PUBLIC_ROOT ||
+		!fullPath.startsWith(`${PUBLIC_ROOT}${path.sep}`)
+	) {
 		throw new Error("Недопустимый путь к загружаемому файлу");
 	}
-	if (fs.existsSync(fullPath)) {
+	try {
 		fs.unlinkSync(fullPath);
+	} catch (err) {
+		if (err.code !== "ENOENT") throw err;
 	}
 }
 
