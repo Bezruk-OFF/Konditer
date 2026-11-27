@@ -711,9 +711,8 @@
           <label>Фотографии акции (первое фото — главное)</label>
           <div class="photos-grid promo-photos-sortable" id="promo-photos-grid">
             ${(p.images || []).map((photo, i) => `
-              <div class="photo-item" data-photo="${encodeURIComponent(photo)}" title="Перетащите, чтобы изменить порядок">
-                <img src="${photo}" alt="Фото акции ${i + 1}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">
-                ${i === 0 ? '<span class="cover-badge">Главное</span>' : ''}
+              <div class="photo-item promo-photo-item" data-photo="${encodeURIComponent(photo)}" title="Перетащите, чтобы изменить порядок">
+                <img class="promo-photo-img" src="${photo}" alt="Фото акции ${i + 1}">
                 <button type="button" class="btn btn-xs photo-btn-top-right photo-btn-delete" data-action="deletePromoPhoto" data-index="${i}" title="Удалить фото">×</button>
               </div>`).join("")}
           </div>

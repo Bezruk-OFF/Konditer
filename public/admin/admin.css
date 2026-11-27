@@ -755,6 +755,26 @@ body {
 	margin: 0;
 }
 
+/* Превью фото акции: контейнер позиционирован, иначе абсолютно
+   позиционированная кнопка удаления улетает в угол страницы */
+.promo-photo-item {
+	position: relative;
+	display: inline-block;
+	width: 80px;
+	height: 80px;
+	margin: 0;
+	border-radius: var(--radius);
+	overflow: visible;
+}
+
+.promo-photo-item .promo-photo-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: var(--radius);
+}
+
 .list-item-actions {
 	display: flex;
 	gap: 8px;
@@ -1215,10 +1235,24 @@ body {
 }
 
 .promo-photos-sortable .photo-btn-delete {
+	width: 28px;
+	height: 28px;
+	min-width: 28px;
+	padding: 0;
+	font-size: 16px;
+	line-height: 1;
+	border-radius: 3px;
+}
+
+/* Расширенная область нажатия (44×44) без увеличения самого значка */
+.promo-photos-sortable .photo-btn-delete::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
 	width: 44px;
 	height: 44px;
-	min-width: 44px;
-	font-size: 16px;
 }
 
 /* Sortable styles for touch devices */
