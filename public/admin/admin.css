@@ -1214,6 +1214,13 @@ body {
 	color: #fff;
 }
 
+.promo-photos-sortable .photo-btn-delete {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	font-size: 16px;
+}
+
 /* Sortable styles for touch devices */
 .sortable-list {
 	min-height: 10px;

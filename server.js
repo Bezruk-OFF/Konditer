@@ -228,6 +228,35 @@ app.put("/api/admin/section-titles", (req, res) => {
 });
 
 app.put("/api/admin/promo", createUpdateHandler("promo"));
+
+app.delete("/api/admin/promo/images/:index", async (req, res) => {
+	if (!checkAuth(req)) {
+		return res.status(401).json({ error: "Не авторизован" });
+	}
+
+	const index = Number.parseInt(req.params.index, 10);
+	if (!Number.isInteger(index) || index < 0) {
+		return res.status(400).json({ error: "Некорректный индекс фотографии" });
+	}
+
+	try {
+		const db = readDB();
+		const images = db.promo?.images || [];
+		if (index >= images.length) {
+			return res.status(404).json({ error: "Фотография не найдена" });
+		}
+
+		const [photo] = images.splice(index, 1);
+		if (photo) safeDeleteFile(photo);
+		db.promo.images = images;
+		saveDB(db);
+		await renderIndex(db);
+		res.json({ success: true, images });
+	} catch (err) {
+		res.status(500).json({ error: err.message });
+	}
+});
+
 app.put("/api/admin/faq", createUpdateHandler("faq"));
 
 app.put("/api/admin/faq-settings", (req, res) => {

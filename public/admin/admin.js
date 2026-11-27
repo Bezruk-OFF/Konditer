@@ -948,11 +948,25 @@
 	}
 
 	async function deletePromoPhoto(index) {
-		const photo = data.promo?.images?.[index];
-		if (!photo) return;
-		await deleteFileFromServer(photo);
-		data.promo.images.splice(index, 1);
-		await savePromoImages();
+		if (!Number.isInteger(index) || index < 0) return;
+		try {
+			const response = await fetch(`/api/admin/promo/images/${index}`, {
+				method: "DELETE",
+			});
+			const result = await response.json();
+			if (!response.ok || !result.success) {
+				throw new Error(result.error || "Не удалось удалить фото акции");
+			}
+
+			data.promo.images = result.images || [];
+			await loadData();
+			await renderSection("promo");
+			setTimeout(initPromoPhotosSortable, 100);
+			showToast("Фото акции удалено");
+		} catch (error) {
+			console.error("Promo photo deletion failed:", error);
+			showToast(error.message || "Ошибка удаления фото акции", "error");
+		}
 	}
 
 	// ============ FAQ ============
