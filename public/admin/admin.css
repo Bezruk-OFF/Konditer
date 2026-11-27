@@ -775,6 +775,22 @@ body {
 	border-radius: var(--radius);
 }
 
+.promo-photos-sortable {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	touch-action: manipulation;
+}
+
+.promo-photos-sortable .sortable-ghost {
+	opacity: 0.4;
+	background: var(--primary);
+}
+
+.promo-photos-sortable .sortable-chosen {
+	box-shadow: var(--shadow-lg);
+}
+
 .list-item-actions {
 	display: flex;
 	gap: 8px;

@@ -301,12 +301,11 @@
 				content.innerHTML = `<div class="section active"><h2 class="section-title">${getSectionTitle(section)}</h2>${htmlContent}</div>`;
 
 				// Инициализация Sortable после рендера
-				if (
-					["catalog", "portfolio", "sections", "faq", "reviews", "promo"].includes(
-						section,
-					)
-				) {
+				if (["catalog", "portfolio", "sections", "faq", "reviews"].includes(section)) {
 					setTimeout(initSortable, 100);
+				}
+				if (section === "promo") {
+					setTimeout(initPromoPhotosSortable, 100);
 				}
 			} catch (err) {
 				console.error(`Ошибка при рендеринге секции ${section}:`, err);
@@ -3268,8 +3267,26 @@
 			forceFallback: true,
 			onEnd: async () => {
 				data.promo.images = [...grid.querySelectorAll(".photo-item")]
-					.map((item) => decodeURIComponent(item.dataset.photo)).filter(Boolean);
-					await savePromoImages();
+					.map((item) => decodeURIComponent(item.dataset.photo))
+					.filter(Boolean);
+				try {
+					const response = await fetch("/api/promo/reorder", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ orderedImages: data.promo.images }),
+					});
+					const result = await response.json();
+					if (!response.ok || !result.success) {
+						throw new Error(result.error || "Ошибка сохранения порядка фотографий");
+					}
+					data.promo.images = result.images || data.promo.images;
+					showToast("Порядок фотографий сохранён");
+				} catch (error) {
+					console.error("Promo photo reorder failed:", error);
+					showToast(error.message || "Ошибка сохранения порядка фотографий", "error");
+					await loadData();
+					await renderSection("promo");
+				}
 			},
 		});
 	}

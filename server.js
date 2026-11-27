@@ -229,6 +229,34 @@ app.put("/api/admin/section-titles", (req, res) => {
 
 app.put("/api/admin/promo", createUpdateHandler("promo"));
 
+app.post("/api/promo/reorder", async (req, res) => {
+	if (!checkAuth(req)) {
+		return res.status(401).json({ error: "Не авторизован" });
+	}
+
+	try {
+		const orderedImages = req.body?.orderedImages;
+		if (!Array.isArray(orderedImages) || orderedImages.some((image) => typeof image !== "string")) {
+			return res.status(400).json({ error: "Некорректный порядок фотографий" });
+		}
+
+		const db = readDB();
+		const currentImages = db.promo?.images || [];
+		if (orderedImages.length !== currentImages.length ||
+			new Set(orderedImages).size !== currentImages.length ||
+			currentImages.some((image) => !orderedImages.includes(image))) {
+			return res.status(400).json({ error: "Список фотографий изменился; обновите страницу" });
+		}
+
+		db.promo.images = orderedImages;
+		saveDB(db);
+		await renderIndex(db);
+		res.json({ success: true, images: orderedImages });
+	} catch (err) {
+		res.status(500).json({ error: err.message });
+	}
+});
+
 app.delete("/api/admin/promo/images/:index", async (req, res) => {
 	if (!checkAuth(req)) {
 		return res.status(401).json({ error: "Не авторизован" });
