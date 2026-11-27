@@ -1376,6 +1376,15 @@ app.get("/portfolio/:category", (req, res) => {
 	send404(res);
 });
 
+// API misses and parser errors return JSON rather than the generic 404 text/HTML.
+app.use("/api", (req, res, next) => {
+	res.status(404).json({ error: "API endpoint not found" });
+});
+app.use("/api", (err, req, res, next) => {
+	if (res.headersSent) return next(err);
+	res.status(err.status || 400).json({ error: err.message || "Некорректный запрос" });
+});
+
 // 404 — последним, после статики и /api
 app.use((req, res) => {
 	if (req.path.startsWith("/api/") || path.extname(req.path)) {
