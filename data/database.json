@@ -1,40 +1,40 @@
 {
   "settings": {
-    "siteName": "Мой кондитер",
-    "confectionerName": "Ира",
-    "orderButtonText": "Заказать",
-    "contactButtonText": "Связаться с кондитером",
+    "siteName": "",
+    "confectionerName": "",
+    "orderButtonText": "",
+    "contactButtonText": "",
     "contacts": {
-      "phone": "+7 999 999 99 99",
-      "email": "tort@gmail.com",
-      "address": "Новосибирск"
+      "phone": "",
+      "email": "",
+      "address": ""
     },
     "socialLinks": {
-      "whatsapp": "https://1",
-      "telegram": "https://2",
-      "instagram": "https://3",
-      "vk": "https://4",
-      "max": "https://5"
+      "whatsapp": "",
+      "telegram": "",
+      "instagram": "",
+      "vk": "",
+      "max": ""
     },
     "chats": {
-      "whatsapp": "https://1",
-      "telegram": "https://2",
-      "instagram": "https://3",
-      "vk": "https://4",
-      "max": "https://5",
-      "ok": "https://6"
+      "whatsapp": "",
+      "telegram": "",
+      "instagram": "",
+      "vk": "",
+      "max": "",
+      "ok": ""
     },
     "channels": {
-      "whatsapp": "https://11",
-      "telegram": "https://22",
-      "instagram": "https://33",
-      "vk": "https://44",
-      "max": "https://55",
-      "ok": "https://66"
+      "whatsapp": "",
+      "telegram": "",
+      "instagram": "",
+      "vk": "",
+      "max": "",
+      "ok": ""
     },
-    "deliveryInfo": "Доставка по городу от 1 часа",
-    "copyright": "© Мой кондитер, 2026",
-    "logoImage": "/img/uploads/logo/1795537505389-0suphm8qmw7.webp",
+    "deliveryInfo": "",
+    "copyright": "©  2026",
+    "logoImage": "",
     "colorScheme": {
       "primary": "#e8a87c",
       "primaryHover": "#d48d5f",
@@ -44,325 +44,42 @@
     }
   },
   "hero": {
-    "title": "Домашние торты на заказ",
-    "subtitle": "Очень длинный подзаголовок... Очень длинный подзаголовок... Очень длинный подзаголовок... \nОчень длинный подзаголовок... Очень длинный подзаголовок... \nОчень длинный подзаголовок... Очень длинный подзаголовок... Очень длинный подзаголовок... Очень длинный подзаголовок... ",
-    "buttonText": "Смотреть каталог",
-    "backgroundImage": "/img/uploads/about/1794470445725-mf7t8zi5g2m.webp",
+    "title": "Десерты на заказ",
+    "subtitle": "",
+    "buttonText": "",
+    "backgroundImage": "",
     "gradientSettings": {
       "enabled": true,
       "startColor": "#ffbb5c",
       "endColor": "#030303",
-      "opacity": 0.2
+      "opacity": 0
     }
   },
-  "catalog": [
-    {
-      "id": "cat1",
-      "name": "Торты шморты",
-      "order": 0,
-      "isVisible": true,
-      "desserts": [
-        {
-          "name": "Десерт 5",
-          "shortDescription": "",
-          "fullDescription": "Полное описание, очень полное, совсем полное...\nПолное описание, очень полное, совсем полное...\nПолное описание, очень полное, совсем полное...\n",
-          "price": 2344,
-          "oldPrice": null,
-          "unit": "₽/кг",
-          "priceNote": "",
-          "image": "/img/uploads/desserts/1794468785182-rshps8bvq6.webp",
-          "isAvailable": true,
-          "photos": [
-            "/img/uploads/desserts/1794468785182-rshps8bvq6.webp",
-            "/img/uploads/desserts/1794468785467-dzw0g3a6gs9.webp",
-            "/img/uploads/desserts/1794468785719-ez0muuoikdb.webp"
-          ],
-          "categoryId": "cat1",
-          "slug": "desert-5",
-          "isArchived": false,
-          "order": 0,
-          "id": "des1787734667647",
-          "oldSlugs": [
-            "десерт-5"
-          ]
-        },
-        {
-          "name": "торт",
-          "shortDescription": "",
-          "fullDescription": "",
-          "price": 3434,
-          "oldPrice": null,
-          "unit": "",
-          "priceNote": "",
-          "image": "/img/uploads/desserts/1795014444719-13qb1lw87oy.webp",
-          "isAvailable": true,
-          "photos": [
-            "/img/uploads/desserts/1795014444719-13qb1lw87oy.webp",
-            "/img/uploads/desserts/1795014445246-36jw4dq8yeg.webp",
-            "/img/uploads/desserts/1795014445789-azcgrhe77o6.webp"
-          ],
-          "categoryId": "cat1",
-          "slug": "tort",
-          "isArchived": false,
-          "order": 1,
-          "id": "des1788165525761",
-          "oldSlugs": [
-            "торт"
-          ]
-        },
-        {
-          "name": "Молочная девочка",
-          "shortDescription": "",
-          "fullDescription": "",
-          "price": 4324,
-          "oldPrice": null,
-          "unit": "",
-          "priceNote": "",
-          "image": "/img/uploads/desserts/1795014466555-evb342nbl1g.webp",
-          "isAvailable": true,
-          "photos": [
-            "/img/uploads/desserts/1795014466555-evb342nbl1g.webp",
-            "/img/uploads/desserts/1795014467138-5iyz1joyhia.webp"
-          ],
-          "categoryId": "cat1",
-          "slug": "molochnaya-devochka",
-          "isArchived": false,
-          "order": 2,
-          "id": "des1788165545015",
-          "oldSlugs": [
-            "молочная-девочка"
-          ]
-        },
-        {
-          "id": "des1",
-          "name": "Наполеон",
-          "shortDescription": "Краткое",
-          "fullDescription": "Классический слоёный торт",
-          "price": 1500,
-          "oldPrice": null,
-          "unit": "₽/бокс",
-          "priceNote": "Цена от 2 кг",
-          "image": "/img/uploads/desserts/1795014483114-1fh7wfuhqlb.webp",
-          "photos": [
-            "/img/uploads/desserts/1795014483114-1fh7wfuhqlb.webp"
-          ],
-          "categoryId": "cat1",
-          "slug": "napoleon",
-          "isAvailable": true,
-          "isArchived": false,
-          "order": 3,
-          "oldSlugs": [
-            "наполеон"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "cat1787802567102",
-      "name": "Торты 3",
-      "order": 1,
-      "isVisible": true,
-      "desserts": [
-        {
-          "name": "Десерт 3",
-          "shortDescription": "Краткое 3",
-          "fullDescription": "Полное 3",
-          "price": 3000,
-          "oldPrice": 3300,
-          "unit": "₽/кг",
-          "priceNote": "цена действительно до конца августа",
-          "image": "/img/uploads/desserts/1795014494995-5ufc6trxkdj.webp",
-          "isAvailable": true,
-          "photos": [
-            "/img/uploads/desserts/1795014494995-5ufc6trxkdj.webp"
-          ],
-          "categoryId": "cat1787802567102",
-          "slug": "desert-3",
-          "isArchived": false,
-          "order": 0,
-          "id": "des1787802652081",
-          "oldSlugs": [
-            "десерт-3"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "cat1787718691321",
-      "name": "тест 2",
-      "order": 2,
-      "isVisible": true,
-      "desserts": [
-        {
-          "name": "Торт 3",
-          "shortDescription": "краткое",
-          "fullDescription": "полное",
-          "price": 3023,
-          "oldPrice": null,
-          "unit": "₽/кг",
-          "priceNote": "",
-          "image": "/img/uploads/desserts/1787811596523-d1bbqz7q33q.webp",
-          "isAvailable": true,
-          "photos": [
-            "/img/uploads/desserts/1787811596523-d1bbqz7q33q.webp",
-            "/img/uploads/desserts/1787811824242-v1w41xm39pt.webp"
-          ],
-          "categoryId": "cat1787718691321",
-          "slug": "tort-3",
-          "isArchived": false,
-          "order": 0,
-          "id": "des1787719331961",
-          "oldSlugs": [
-            "торт-3"
-          ]
-        }
-      ]
-    }
-  ],
+  "catalog": [],
   "promo": {
     "enabled": true,
-    "title": "День мам 29 ноября",
-    "text": "Скидка 10% на все торты \nИ много много много много много текста!!!!!!!\n",
-    "buttonText": "Заказать",
+    "title": "",
+    "text": "",
+    "buttonText": "",
     "backgroundImage": "",
     "backgroundColor": "#e1eef4",
-    "textColor": "#fb14ff",
+    "textColor": "#000000",
     "images": [
-      "/img/uploads/about/1795007570099-gr8130m0s6r.webp",
-      "/img/uploads/about/1795007569506-oirl7dv8gqd.webp"
+      "/img/uploads/about/1795784596364-ex7aamsvxip.webp",
+      "/img/uploads/about/1795784596287-46sce3gwwir.webp"
     ]
   },
   "portfolio": {
-    "subtitle": "Мои лучшие работы",
-    "categories": [
-      {
-        "id": "port1788168387721",
-        "name": "торт 1",
-        "isVisible": true,
-        "coverPhoto": "/img/uploads/portfolio/1795013361310-s5ra8q4uu8r.webp",
-        "photos": [
-          "/img/uploads/portfolio/1795013361310-s5ra8q4uu8r.webp",
-          "/img/uploads/portfolio/1795013361093-52fjjnntfu7.webp",
-          "/img/uploads/portfolio/1795013360870-wp2y7sa0o9b.webp",
-          "/img/uploads/portfolio/1795013360667-nyapj8ymt7e.webp"
-        ],
-        "order": 0
-      },
-      {
-        "id": "port1788168424566",
-        "name": "Новогодние десерты",
-        "isVisible": true,
-        "coverPhoto": "",
-        "photos": [
-          "/img/uploads/portfolio/1795013405636-gb68peaa3ms.webp",
-          "/img/uploads/portfolio/1795013404781-o8e297m7ajh.webp",
-          "/img/uploads/portfolio/1795013403910-segqoptoby.webp",
-          "/img/uploads/portfolio/1795013403002-685m8gghbh.webp",
-          "/img/uploads/portfolio/1795013402131-hxuc7vhmx97.webp",
-          "/img/uploads/portfolio/1795013401076-pma6m00yg5.webp",
-          "/img/uploads/portfolio/1795013400845-311xegpbvl7.webp"
-        ],
-        "order": 1
-      },
-      {
-        "id": "port1788168336268",
-        "name": "торт 3",
-        "isVisible": true,
-        "coverPhoto": "",
-        "photos": [],
-        "order": 2
-      },
-      {
-        "id": "port1795014056329",
-        "name": "Десерты",
-        "isVisible": true,
-        "coverPhoto": "",
-        "photos": [],
-        "order": 3
-      },
-      {
-        "id": "port1795014073234",
-        "name": "Шоколад",
-        "isVisible": true,
-        "coverPhoto": "",
-        "photos": [],
-        "order": 4
-      }
-    ],
+    "subtitle": "",
+    "categories": [],
     "title": "Портфолио"
   },
-  "faq": [
-    {
-      "id": "faq1788168828490",
-      "question": "Вопрос попирос?",
-      "answer": "У мотросов нет вопросов!",
-      "isVisible": true
-    },
-    {
-      "id": "faq1",
-      "question": "Как сделать заказ 2?",
-      "answer": "Свяжитесь с нами через мессенджер или по телефону. 2"
-    },
-    {
-      "id": "faq1788330743824",
-      "question": "Вопрос",
-      "answer": "Ответ!\n\nОтступ"
-    }
-  ],
-  "reviews": [
-    {
-      "id": "rev1788342563590",
-      "clientName": "Таня",
-      "text": "",
-      "date": "2026-09-02",
-      "screenshot": "/img/uploads/reviews/1795261969364-5u7cul3uwaf.webp",
-      "isVisible": true
-    },
-    {
-      "id": "rev1788341670768",
-      "clientName": "Оля",
-      "text": "",
-      "date": "2026-09-02",
-      "screenshot": "/img/uploads/reviews/1795261981510-i1mx1qvqbd.webp",
-      "isVisible": true
-    },
-    {
-      "id": "rev1795250867622",
-      "clientName": "Лучший клиент",
-      "text": "Отзыв без картинки\n\nОчень большой отзыв, ну очень очень большой...!!!! \nОчень большой отзыв, ну очень очень большой...!!!!\nОчень большой отзыв, ну очень очень большой...!!!!\nОчень большой отзыв, ну очень очень большой...!!!!\nОчень большой отзыв, ну очень очень большой...!!!!\n\nОчень большой отзыв, ну очень очень большой...!!!! \nОчень большой отзыв, ну очень очень большой...!!!!\nОчень большой отзыв, ну очень очень большой...!!!!\nОчень большой отзыв, ну очень очень большой...!!!!\nОчень большой отзыв, ну очень очень большой...!!!!",
-      "date": "2026-11-21",
-      "screenshot": "",
-      "isVisible": true
-    },
-    {
-      "id": "rev1795251264228",
-      "clientName": "Макс",
-      "text": "",
-      "date": "2026-11-21",
-      "screenshot": "/img/uploads/reviews/1795262150999-soebrfr710q.webp",
-      "isVisible": true
-    },
-    {
-      "id": "rev1795261462778",
-      "clientName": "Сава",
-      "text": "",
-      "date": "2026-11-21",
-      "screenshot": "/img/uploads/reviews/1795261451284-xhq8t19nsim.webp",
-      "isVisible": true
-    },
-    {
-      "id": "rev1795261477733",
-      "clientName": "Алла",
-      "text": "Очень вкусно",
-      "date": "2026-11-21",
-      "screenshot": "",
-      "isVisible": true
-    }
-  ],
+  "faq": [],
+  "reviews": [],
   "about": {
-    "text": "Я — домашний кондитер. Готовлю с любовью! \nНовая строка и много много текста обо мне много много текста обо мне много много текста обо мне много много текста обо мне много много текста обо мне много много текста обо мне много много текста обо мне много много текста обо мне.\n\nОтступ.\n",
-    "channelCaption": "Подписывайтесь",
-    "photo": "/img/uploads/about/1795263346889-gbuxqnm46t6.webp"
+    "text": "",
+    "channelCaption": "",
+    "photo": ""
   },
   "sections": [
     "promo",
@@ -455,18 +172,19 @@
       "daily": {}
     },
     "reviewsViews": {
-      "total": 112,
+      "total": 115,
       "daily": {
         "2026-09-02": 34,
         "2026-09-03": 6,
         "2026-11-21": 62,
         "2026-11-24": 6,
-        "2026-11-25": 4
+        "2026-11-25": 4,
+        "2026-11-26": 3
       }
     },
     "funnel": {
       "catalogViews": {
-        "total": 643,
+        "total": 655,
         "daily": {
           "2026-08-25": 4,
           "2026-08-26": 80,
@@ -489,7 +207,8 @@
           "2026-11-23": 12,
           "2026-11-24": 53,
           "2026-11-25": 30,
-          "2026-11-26": 22
+          "2026-11-26": 32,
+          "2026-11-27": 2
         }
       },
       "orderClicks": {
@@ -583,7 +302,7 @@
         }
       },
       "des1787734667647": {
-        "views": 81,
+        "views": 82,
         "dailyViews": {
           "2026-08-26": 1,
           "2026-08-27": 8,
@@ -596,7 +315,7 @@
           "2026-11-21": 2,
           "2026-11-24": 14,
           "2026-11-25": 3,
-          "2026-11-26": 4
+          "2026-11-26": 5
         }
       },
       "des1787719331961": {
@@ -710,8 +429,17 @@
         "desktop": 25
       },
       "2026-11-26": {
-        "desktop": 10,
-        "ios": 5
+        "desktop": 17,
+        "ios": 7
+      },
+      "2026-11-27": {
+        "desktop": 17
+      },
+      "2026-11-28": {
+        "desktop": 1
+      },
+      "2026-11-29": {
+        "desktop": 1
       }
     },
     "byReferer": {
@@ -721,9 +449,9 @@
       "http://localhost:3002/": 87,
       "http://localhost:3100/": 1,
       "http://localhost:3102/": 3,
-      "http://localhost:3002/admin/": 16
+      "http://localhost:3002/admin/": 44
     },
-    "mobilePercentage": 33
+    "mobilePercentage": 0
   },
   "faqTitle": "Частые вопросы",
   "reviewsTitle": "Отзывы",
