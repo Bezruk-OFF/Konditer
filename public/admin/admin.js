@@ -116,6 +116,9 @@
 			.getElementById("content")
 			?.addEventListener("submit", handleDelegatedSubmit);
 		document.getElementById("content")?.addEventListener("input", handleColorInput);
+		document.getElementById("content")?.addEventListener("input", (event) => {
+			if (event.target && event.target.id === "catalog-search") handleCatalogSearch();
+		});
 		document.getElementById("content")?.addEventListener("input", handleGradientOpacityInput);
 		document.getElementById("content")?.addEventListener("change", handleGradientOpacityChange);
 	}
@@ -611,8 +614,14 @@
 	       <button type="button" class="btn btn-primary btn-sm" data-action="saveCatalogTitle" style="margin-bottom:20px">💾 Сохранить заголовок</button>
 	       <hr style="margin:15px 0;border:none;border-top:1px solid var(--border)">
 	       <h3 class="card-title">Категории и десерты</h3>
+	       <div class="catalog-search-bar">
+	         <input type="search" id="catalog-search" class="input catalog-search-input" placeholder="🔍 Поиск по названию…" autocomplete="off" aria-label="Поиск по названию в каталоге">
+	         <button type="button" class="btn btn-sm btn-secondary catalog-search-clear" data-action="clearCatalogSearch" title="Очистить поиск" hidden>✕</button>
+	         <span class="catalog-search-count" id="catalog-search-count" aria-live="polite"></span>
+	       </div>
 	       <button type="button" class="btn btn-primary" style="margin-bottom:15px" data-action="addCategory">+ Добавить категорию</button>
 	       <div id="catalog-list">
+	         <p class="catalog-search-empty" id="catalog-search-empty" hidden>Ничего не найдено</p>
 	         ${catalog
 				.map(
 					(cat) => {
@@ -620,7 +629,7 @@
 						const totalDesserts = sortedDesserts.length;
 						const hasMore = totalDesserts > MAX_VISIBLE_DESSERTS;
 						return `
-	           <div class="catalog-category ${!cat.isVisible ? "category-hidden" : ""}" data-category-id="${cat.id}">
+	           <div class="catalog-category ${!cat.isVisible ? "category-hidden" : ""}" data-category-id="${cat.id}" data-category-name="${(cat.name || "").toLowerCase()}">
 	             <div class="category-header">
 	               <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px">☰</span>
 	               <div class="form-group" style="flex:1;margin:0">
@@ -639,7 +648,7 @@
 	               ${sortedDesserts
 								.map(
 									(d, idx) => `
-	                  <div class="dessert-item ${dessertListItemClass(d)} ${hasMore && idx >= MAX_VISIBLE_DESSERTS ? "dessert-collapsed" : ""}" data-dessert-id="${d.id}">
+	                  <div class="dessert-item ${dessertListItemClass(d)} ${hasMore && idx >= MAX_VISIBLE_DESSERTS ? "dessert-collapsed" : ""}" data-dessert-id="${d.id}" data-dessert-name="${(d.name || "").toLowerCase()}" data-dessert-name-orig="${d.name || ""}">
 	                    <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px;align-self:center">☰</span>
 	                    <div class="dessert-img-wrapper">
 	                      ${d.image ? `<img src="${d.image}" alt="${d.name}">` : '<div class="dessert-no-image"><svg viewBox="0 0 24 24" width="32" height="32"><path fill="#999" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>'}
@@ -671,6 +680,116 @@
 	       </div>
 	     </div>
 	   `;
+	}
+
+	// Экранирование текста для безопасной подсветки совпадений
+	function escapeHtml(str) {
+		return String(str)
+			.replace(/&/g, "\x26amp;")
+			.replace(/</g, "\x26lt;")
+			.replace(/>/g, "\x26gt;")
+			.replace(/"/g, "\x26quot;")
+			.replace(/'/g, "\x26#39;");
+	}
+
+	// Подсветка совпадения запроса в названии десерта
+	function highlightMatch(text, query) {
+		const safeText = escapeHtml(text);
+		if (!query) return safeText;
+		const lower = text.toLowerCase();
+		const idx = lower.indexOf(query);
+		if (idx === -1) return safeText;
+		const before = escapeHtml(text.slice(0, idx));
+		const match = escapeHtml(text.slice(idx, idx + query.length));
+		const after = escapeHtml(text.slice(idx + query.length));
+		return `${before}<mark class="catalog-search-hl">${match}</mark>${after}`;
+	}
+
+	// Живой поиск по названию в каталоге: фильтрует десерты и категории,
+	// раскрывает свёрнутые списки, подсвечивает совпадения и показывает счётчик.
+	function handleCatalogSearch() {
+		const input = document.getElementById("catalog-search");
+		const list = document.getElementById("catalog-list");
+		if (!input || !list) return;
+
+		const query = (input.value || "").trim().toLowerCase();
+		const empty = document.getElementById("catalog-search-empty");
+		const countEl = document.getElementById("catalog-search-count");
+		const clearBtn = document.querySelector('[data-action="clearCatalogSearch"]');
+
+		// Сброс подсветки
+		list.querySelectorAll(".dessert-name-text").forEach((el) => {
+			const orig = el.dataset.origName ?? el.textContent;
+			el.dataset.origName = orig;
+			el.textContent = orig;
+		});
+
+		// Без запроса — восстановить обычный вид
+		if (!query) {
+			list.querySelectorAll(".dessert-item").forEach((el) => {
+				el.hidden = false;
+				el.classList.remove("search-expanded");
+			});
+			list.querySelectorAll(".catalog-category").forEach((el) => {
+				el.hidden = false;
+				el.classList.remove("search-hidden");
+			});
+			list.querySelectorAll(".desserts-list").forEach((el) => {
+				el.classList.remove("search-forced-expand");
+			});
+			list.querySelectorAll(".btn-toggle-desserts").forEach((el) => {
+				el.hidden = false;
+			});
+			if (empty) empty.hidden = true;
+			if (countEl) countEl.textContent = "";
+			if (clearBtn) clearBtn.hidden = true;
+			return;
+		}
+
+		let totalMatches = 0;
+		list.querySelectorAll(".catalog-category").forEach((catEl) => {
+			const catName = catEl.dataset.categoryName || "";
+			const categoryMatches = catName.includes(query);
+			let categoryHasMatch = false;
+
+			catEl.querySelectorAll(".dessert-item").forEach((itemEl) => {
+				const name = itemEl.dataset.dessertName || "";
+				const match = categoryMatches || name.includes(query);
+				itemEl.hidden = !match;
+				if (match) {
+					categoryHasMatch = true;
+					totalMatches++;
+					const nameEl = itemEl.querySelector(".dessert-name-text");
+					if (nameEl) {
+						const orig = nameEl.dataset.origName ?? nameEl.textContent;
+						nameEl.dataset.origName = orig;
+						if (!categoryMatches) nameEl.innerHTML = highlightMatch(orig, query);
+					}
+				}
+			});
+
+			catEl.hidden = !categoryHasMatch;
+			catEl.classList.toggle("search-hidden", !categoryHasMatch);
+			// Раскрыть свёрнутый список, чтобы были видны все совпадения
+			catEl.querySelectorAll(".desserts-list").forEach((el) =>
+				el.classList.add("search-forced-expand"),
+			);
+			catEl.querySelectorAll(".btn-toggle-desserts").forEach((el) => {
+				el.hidden = true;
+			});
+		});
+
+		if (empty) empty.hidden = totalMatches > 0;
+		if (countEl)
+			countEl.textContent = totalMatches > 0 ? `Найдено: ${totalMatches}` : "Ничего не найдено";
+		if (clearBtn) clearBtn.hidden = false;
+	}
+
+	function clearCatalogSearch() {
+		const input = document.getElementById("catalog-search");
+		if (input) input.value = "";
+		handleCatalogSearch();
+		input?.focus();
 	}
 
 	// ============ PROMO ============
@@ -1711,6 +1830,9 @@
 				break;
 			case "addCategory":
 				await addCategory();
+				break;
+			case "clearCatalogSearch":
+				clearCatalogSearch();
 				break;
 			case "saveCategoryName":
 				await saveCategoryName(e.target.dataset.id);

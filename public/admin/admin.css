@@ -731,6 +731,80 @@ body {
 	margin-top: 10px;
 }
 
+/* ============ ПОИСК ПО КАТАЛОГУ ============ */
+.catalog-search-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 15px;
+	flex-wrap: wrap;
+}
+
+.catalog-search-input {
+	flex: 1;
+	min-width: 200px;
+	margin: 0;
+	width: 100%;
+	padding: 12px 15px;
+	border: 2px solid var(--border);
+	border-radius: var(--radius);
+	font-size: 16px;
+	font-family: inherit;
+	background: var(--bg);
+	color: var(--text);
+	transition: border-color 0.3s;
+}
+
+.catalog-search-input:focus {
+	outline: none;
+	border-color: var(--primary);
+}
+
+.catalog-search-input::-webkit-search-cancel-button {
+	cursor: pointer;
+}
+
+.catalog-search-clear {
+	flex-shrink: 0;
+	line-height: 1;
+}
+
+.catalog-search-count {
+	font-size: 0.85rem;
+	color: var(--text-secondary);
+	white-space: nowrap;
+}
+
+.catalog-search-empty {
+	margin: 10px 0;
+	padding: 15px;
+	text-align: center;
+	color: var(--text-secondary);
+	background: var(--bg-secondary);
+	border-radius: var(--radius);
+}
+
+/* При активном поиске снимаем сворачивание и прячем кнопки «Показать все» */
+.desserts-list.search-forced-expand .dessert-item.dessert-collapsed {
+	display: flex;
+}
+
+.catalog-category[hidden],
+.dessert-item[hidden] {
+	display: none !important;
+}
+
+.catalog-search-hl {
+	background: var(--primary);
+	color: #fff;
+	border-radius: 3px;
+	padding: 0 2px;
+}
+
+[data-theme="dark"] .catalog-search-hl {
+	color: #1a1a2e;
+}
+
 .dessert-item img {
 	width: 60px;
 	height: 60px;
