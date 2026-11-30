@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title> — Домашняя кондитерская</title>
+  <title>Кондитер — Домашняя кондитерская</title>
   <meta name="description" content="">
   <link rel="stylesheet" href="/style.css">
   <link rel="manifest" href="/site.webmanifest">
@@ -13,7 +13,7 @@
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "",
+    "name": "Кондитер",
     "url": "/",
     
     
@@ -24,10 +24,10 @@
   
   <style>
     :root {
-      --primary: #e8a87c;
-      --primary-hover: #d48d5f;
-      --bg: #fff8f5;
-      --text: #333333;
+      --primary: #5b4b8a;
+      --primary-hover: #493b73;
+      --bg: #f6f5fa;
+      --text: #211d30;
       --card-bg: #ffffff;
     }
   </style>
@@ -65,12 +65,20 @@
     <div class="container header-inner">
       <a href="/" class="logo">
         
-        <span class="logo-text"></span>
+        <span class="logo-text">Кондитер</span>
       </a>
       
       <nav class="nav" id="site-nav">
         
             <a href="/promo" data-route>Промо</a>
+        
+            <a href="/catalog" data-route>Каталог</a>
+        
+            <a href="/portfolio" data-route>Портфолио</a>
+        
+            <a href="/faq" data-route>Частые вопросы</a>
+        
+            <a href="/reviews" data-route>Отзывы</a>
         
       </nav>
       
@@ -92,6 +100,11 @@
       <button class="contact-popover-close" id="contact-popover-close" aria-label="Закрыть">×</button>
       
       
+      <div class="contact-popover-order" id="contact-popover-order" hidden>
+        <div class="contact-popover-order-label">Заказ</div>
+        <div class="contact-popover-order-name" id="contact-popover-order-name"></div>
+        <button type="button" class="contact-copy-btn" id="contact-copy-btn">Скопировать данные заказа</button>
+      </div>
       <div class="contact-popover-chats">
         
         
@@ -132,25 +145,6 @@
       <div class="container">
         <div class="promo-content">
           
-          <div class="promo-gallery" data-photos="[&quot;/img/uploads/about/1795784596364-ex7aamsvxip.webp&quot;,&quot;/img/uploads/about/1795784596287-46sce3gwwir.webp&quot;]">
-            <button type="button" class="promo-gallery-main" aria-label="Открыть фото в полном размере">
-              <img src="/img/uploads/about/1795784596364-ex7aamsvxip.webp" alt="Фото акции" id="promo-main-image">
-            </button>
-            
-            <div class="promo-thumbnails" aria-label="Фотографии акции">
-              
-                <button type="button" class="promo-thumbnail active" data-index="0" aria-label="Показать фото 1">
-                  <img src="/img/uploads/about/1795784596364-ex7aamsvxip.webp" alt="Миниатюра 1" loading="lazy">
-                </button>
-              
-                <button type="button" class="promo-thumbnail " data-index="1" aria-label="Показать фото 2">
-                  <img src="/img/uploads/about/1795784596287-46sce3gwwir.webp" alt="Миниатюра 2" loading="lazy">
-                </button>
-              
-            </div>
-            
-          </div>
-          
           <div class="promo-copy">
             <h2></h2>
             <p class="promo-text-content"></p>
@@ -162,11 +156,305 @@
       
     
       
+    <!-- Catalog Section -->
     
+    <section id="catalog" class="catalog">
+      <div class="container">
+        <h2 class="section-title">Каталог</h2>
+        
+        <div class="catalog-tabs">
+          
+            <button class="tab-btn active" data-category="cat1796027812251">
+              торт
+            </button>
+          
+            <button class="tab-btn " data-category="cat1796052845289">
+              тест 4
+            </button>
+          
+            <button class="tab-btn " data-category="cat1796052730437">
+              тест 3
+            </button>
+          
+        </div>
+        
+        <div class="catalog-search">
+          <input type="search" id="catalog-search-input" class="catalog-search-input" placeholder="Поиск по каталогу..." autocomplete="off" aria-label="Поиск по каталогу">
+        </div>
+        
+        <div class="catalog-results-info" id="catalog-results-info" aria-live="polite"></div>
+        
+        <div class="catalog-grid">
+          
+            <div class="category-section" data-category="cat1796027812251" style="display:grid">
+              
+                <article class="dessert-card" data-id="des1796052133599" data-slug="test" data-full-description="" data-photos="[&amp;quot;/img/uploads/desserts/1796060692292-enyt78206b.webp&amp;quot;]">
+                  
+                    <div class="dessert-image">
+                      <img src="/img/uploads/desserts/1796060692292-enyt78206b.webp" alt="тест" loading="lazy">
+                      
+                    </div>
+                  
+                   <div class="dessert-info">
+                     <h3>тест</h3>
+                     
+                    <div class="dessert-cost">
+                      <div class="dessert-price">
+                        
+                        <span class="current-price">123 ₽/кг</span>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-action="order" data-name="тест">
+                      Заказать
+                    </button>
+                  </div>
+                </article>
+              
+                <article class="dessert-card" data-id="des1796043783122" data-slug="tort-2" data-full-description="" data-photos="[&amp;quot;/img/uploads/desserts/1796043767727-780q9iuqa9n.webp&amp;quot;,&amp;quot;/img/uploads/desserts/1796043767831-p6c1k1sy09.webp&amp;quot;]">
+                  
+                    <div class="dessert-image">
+                      <img src="/img/uploads/desserts/1796043767727-780q9iuqa9n.webp" alt="Торт 2" loading="lazy">
+                      
+                        <div class="photo-count">+1</div>
+                      
+                    </div>
+                  
+                   <div class="dessert-info">
+                     <h3>Торт 2</h3>
+                     
+                       <p class="dessert-short-desc">Краткое</p>
+                     
+                    <div class="dessert-cost">
+                      <div class="dessert-price">
+                        
+                        <span class="current-price">3200 ₽/кг</span>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-action="order" data-name="Торт 2">
+                      Заказать
+                    </button>
+                  </div>
+                </article>
+              
+                <article class="dessert-card" data-id="des1796027867563" data-slug="tort" data-full-description="Описание торта и начинки" data-photos="[&amp;quot;/img/uploads/desserts/1796027865007-7j70u6fq0s5.webp&amp;quot;,&amp;quot;/img/uploads/desserts/1796027864322-qpfkaozp3cl.webp&amp;quot;,&amp;quot;/img/uploads/desserts/1796027864416-r7srtvyr9g.webp&amp;quot;,&amp;quot;/img/uploads/desserts/1796027864565-x58ei2actwj.webp&amp;quot;]">
+                  
+                    <div class="dessert-image">
+                      <img src="/img/uploads/desserts/1796027865007-7j70u6fq0s5.webp" alt="торт" loading="lazy">
+                      
+                        <div class="photo-count">+3</div>
+                      
+                    </div>
+                  
+                   <div class="dessert-info">
+                     <h3>торт</h3>
+                     
+                    <div class="dessert-cost">
+                      <div class="dessert-price">
+                        
+                        <span class="current-price">2500 ₽/кг</span>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-action="order" data-name="торт">
+                      Заказать
+                    </button>
+                  </div>
+                </article>
+              
+                <article class="dessert-card" data-id="des1796052143980" data-slug="test-2" data-full-description="" data-photos="[&amp;quot;/img/uploads/desserts/1796060710202-tv1gn46hf6l.webp&amp;quot;]">
+                  
+                    <div class="dessert-image">
+                      <img src="/img/uploads/desserts/1796060710202-tv1gn46hf6l.webp" alt="тест 2" loading="lazy">
+                      
+                    </div>
+                  
+                   <div class="dessert-info">
+                     <h3>тест 2</h3>
+                     
+                    <div class="dessert-cost">
+                      <div class="dessert-price">
+                        
+                        <span class="current-price">432 ₽</span>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-action="order" data-name="тест 2">
+                      Заказать
+                    </button>
+                  </div>
+                </article>
+              
+            </div>
+          
+            <div class="category-section" data-category="cat1796052845289" style="">
+              
+                <article class="dessert-card" data-id="des1796060742441" data-slug="medovik" data-full-description="" data-photos="[&amp;quot;/img/uploads/desserts/1796060740761-u6y23pszi3.webp&amp;quot;]">
+                  
+                    <div class="dessert-image">
+                      <img src="/img/uploads/desserts/1796060740761-u6y23pszi3.webp" alt="Медовик" loading="lazy">
+                      
+                    </div>
+                  
+                   <div class="dessert-info">
+                     <h3>Медовик</h3>
+                     
+                    <div class="dessert-cost">
+                      <div class="dessert-price">
+                        
+                        <span class="current-price">3245 ₽/кг</span>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-action="order" data-name="Медовик">
+                      Заказать
+                    </button>
+                  </div>
+                </article>
+              
+            </div>
+          
+            <div class="category-section" data-category="cat1796052730437" style="">
+              
+            </div>
+          
+        </div>
+      </div>
+    </section>
       
     
       
+    <!-- Portfolio Section -->
     
+    <section id="portfolio" class="portfolio">
+      <div class="container">
+        <h2 class="section-title">Портфолио</h2>
+        
+        
+        <div class="portfolio-categories">
+          
+            
+            <button class="portfolio-cat-btn" 
+                    data-category="port1796050815634"
+                    style="background-image: url('/img/uploads/portfolio/1796050893612-n0pjq02cc2r.webp')">
+              <span class="portfolio-cat-name">тест</span>
+            </button>
+          
+            
+            <button class="portfolio-cat-btn" 
+                    data-category="port1796052718773"
+                    style="background-image: url('')">
+              <span class="portfolio-cat-name">тест 2</span>
+            </button>
+          
+        </div>
+        
+        <button type="button" class="portfolio-category-close portfolio-category-close-top" id="portfolio-category-close-top" hidden>Скрыть фото</button>
+
+        <div class="portfolio-gallery">
+          
+            <div class="portfolio-category" data-category="port1796050815634" data-photos="[&quot;/img/uploads/portfolio/1796050893612-n0pjq02cc2r.webp&quot;,&quot;/img/uploads/portfolio/1796050893214-zqo9y5cvxz8.webp&quot;,&quot;/img/uploads/portfolio/1796050893052-73ml0asfnz.webp&quot;,&quot;/img/uploads/portfolio/1796050893414-ijq8i0hyp7.webp&quot;,&quot;/img/uploads/portfolio/1796050892998-60q6xvwelcy.webp&quot;,&quot;/img/uploads/portfolio/1796050892800-ufws2dluq8b.webp&quot;,&quot;/img/uploads/portfolio/1796050892617-agqxd8pjnmp.webp&quot;,&quot;/img/uploads/portfolio/1796050892409-54lf8lvw5s8.webp&quot;,&quot;/img/uploads/portfolio/1796050892210-8j0d7y8zb5a.webp&quot;,&quot;/img/uploads/portfolio/1796050892004-367e1x6pjbr.webp&quot;,&quot;/img/uploads/portfolio/1796050891797-fbrbt8ttnaf.webp&quot;,&quot;/img/uploads/portfolio/1796050891595-xk5qei3dtr.webp&quot;,&quot;/img/uploads/portfolio/1796050891394-y0qlw4918o.webp&quot;,&quot;/img/uploads/portfolio/1796050891194-45kc4g7uajs.webp&quot;,&quot;/img/uploads/portfolio/1796050890984-o4tai04mcw.webp&quot;,&quot;/img/uploads/portfolio/1796050890802-7nezbzxowm8.webp&quot;,&quot;/img/uploads/portfolio/1796050890699-8agymnzn2vm.webp&quot;]"></div>
+          
+            <div class="portfolio-category" data-category="port1796052718773" data-photos="[]"></div>
+          
+        </div>
+        <button type="button" class="portfolio-category-close" id="portfolio-category-close" hidden>Скрыть фото</button>
+      </div>
+    </section>
+    
+    <!-- Portfolio Lightbox -->
+    <div id="portfolio-lightbox" class="lightbox">
+      <button class="lightbox-close" aria-label="Закрыть">&times;</button>
+      <button class="lightbox-prev" aria-label="Предыдущее">&#10094;</button>
+      <button class="lightbox-next" aria-label="Следующее">&#10095;</button>
+      <div class="lightbox-content">
+        <img src="" alt="" class="lightbox-image">
+      </div>
+    </div>
+      
+    
+      
+    <!-- FAQ Section -->
+    
+    <section id="faq" class="faq">
+      <div class="container">
+        <h2 class="section-title">Частые вопросы</h2>
+        
+        <div class="faq-list">
+          
+            <div class="faq-item">
+              <button class="faq-question" data-id="faq1796052753664">
+                <span>ыва</span>
+                <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">
+                <p class="faq-answer-content">ыва</p>
+              </div>
+            </div>
+          
+            <div class="faq-item">
+              <button class="faq-question" data-id="faq1796052175678">
+                <span>цуу</span>
+                <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="faq-answer">
+                <p class="faq-answer-content">цук</p>
+              </div>
+            </div>
+          
+        </div>
+      </div>
+    </section>
+      
+    
+      
+    <!-- Reviews Section -->
+    
+    <section id="reviews" class="reviews">
+      <div class="container">
+        <h2 class="section-title">Отзывы</h2>
+        
+        <div class="reviews-carousel">
+          <div class="reviews-track">
+            
+              <div class="review-card">
+                <div class="review-content">
+                  
+                    <div class="review-text-wrap">
+                      <div class="review-text-scroll">
+                        <p class="review-text review-text-preview">"цуа"</p>
+                        <p class="review-text review-text-full" hidden>"цуа"</p>
+                      </div>
+                      <button type="button" class="review-read-more" hidden>Читать далее</button>
+                    </div>
+                  
+                  <div class="review-meta">
+                    <strong>уца</strong>
+                    <span>2026-11-30</span>
+                  </div>
+                </div>
+              </div>
+            
+              <div class="review-card">
+                <div class="review-content">
+                  
+                    <div class="review-text-wrap">
+                      <div class="review-text-scroll">
+                        <p class="review-text review-text-preview">"цкк"</p>
+                        <p class="review-text review-text-full" hidden>"цкк"</p>
+                      </div>
+                      <button type="button" class="review-read-more" hidden>Читать далее</button>
+                    </div>
+                  
+                  <div class="review-meta">
+                    <strong>куцк</strong>
+                    <span>2026-11-30</span>
+                  </div>
+                </div>
+              </div>
+            
+          </div>
+          <button class="carousel-btn carousel-prev">←</button>
+          <button class="carousel-btn carousel-next">→</button>
+        </div>
+      </div>
+    </section>
       
     
       
@@ -178,7 +466,7 @@
         <div class="footer-info">
           <div class="footer-brand">
             
-            <span></span>
+            <span>Кондитер</span>
           </div>
 
           <div class="footer-contacts">
@@ -201,7 +489,8 @@
       </div>
       
       <div class="footer-bottom">
-        <p>©  2026</p>
+        
+        <p class="footer-copyright" data-copyright-template="©  Тепло севера, {year}">©  Тепло севера, <span class="copyright-year" data-year="2026">2026</span></p>
       </div>
     </div>
   </footer>

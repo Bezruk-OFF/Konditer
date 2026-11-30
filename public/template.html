@@ -247,6 +247,12 @@
           <% }); %>
         </div>
         
+        <div class="catalog-search">
+          <input type="search" id="catalog-search-input" class="catalog-search-input" placeholder="Поиск по каталогу..." autocomplete="off" aria-label="Поиск по каталогу">
+        </div>
+        
+        <div class="catalog-results-info" id="catalog-results-info" aria-live="polite"></div>
+        
         <div class="catalog-grid">
           <% visibleCatalogCategories.forEach((cat, catIndex) => { %>
             <div class="category-section" data-category="<%= cat.id %>" style="<%= catIndex === 0 ? 'display:grid' : '' %>">

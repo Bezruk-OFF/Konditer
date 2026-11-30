@@ -14,6 +14,7 @@
 
 			// Инициализация компонентов
 			initCatalogTabs();
+		initCatalogSearch();
 			initPromoCarousel();
 			initReviewsCarousel();
 			initFAQ();
@@ -117,6 +118,99 @@
 
 		// Отправляем статистику просмотра каталога
 		sendStats("/api/stats/catalog-view");
+	}
+
+	// ============ ПОИСК ПО КАТАЛОГУ ============
+	function initCatalogSearch() {
+		const searchInput = document.getElementById("catalog-search-input");
+		const resultsInfo = document.getElementById("catalog-results-info");
+		if (!searchInput) return;
+
+		searchInput.addEventListener("input", () => {
+			const query = searchInput.value.trim().toLowerCase();
+			filterCatalog(query);
+		});
+
+		// Reset search when switching categories
+		document.querySelectorAll(".catalog-tabs .tab-btn").forEach((tab) => {
+			tab.addEventListener("click", () => {
+				searchInput.value = "";
+				filterCatalog("");
+			});
+		});
+	}
+
+	function filterCatalog(query) {
+		const activeSection = document.querySelector('.category-section[style*="grid"]')
+			|| document.querySelector('.category-section:not([style*="none"])');
+		const resultsInfo = document.getElementById("catalog-results-info");
+
+		if (!activeSection) {
+			if (resultsInfo) resultsInfo.innerHTML = "";
+			return;
+		}
+
+		const cards = activeSection.querySelectorAll(".dessert-card");
+		let visibleCount = 0;
+
+		cards.forEach((card) => {
+			const name = card.querySelector("h3")?.textContent || "";
+			const desc = card.querySelector(".dessert-short-desc")?.textContent || "";
+			const match = name.toLowerCase().includes(query) || desc.toLowerCase().includes(query);
+
+			if (match) {
+				card.style.display = "";
+				visibleCount++;
+			} else {
+				card.style.display = "none";
+			}
+		});
+
+		updateResultsInfo(resultsInfo, visibleCount, query);
+	}
+
+	function updateResultsInfo(container, count, query) {
+		if (!container) return;
+
+		if (!query) {
+			container.innerHTML = "";
+			return;
+		}
+
+		let foundText;
+		if (count === 0) {
+			foundText = "Ничего не найдено";
+		} else {
+			foundText = `Найден${count === 1 ? "" : "о"} ${count} ${declineResult(count)}`;
+		}
+
+		let resetButton = "";
+		if (count === 0) {
+			resetButton = ` <button type="button" class="btn btn-primary btn-sm catalog-reset-search" id="catalog-reset-search">Сбросить</button>`;
+		}
+
+		container.innerHTML = foundText + resetButton;
+
+		const resetBtn = document.getElementById("catalog-reset-search");
+		if (resetBtn) {
+			resetBtn.addEventListener("click", () => {
+				const searchInput = document.getElementById("catalog-search-input");
+				if (searchInput) {
+					searchInput.value = "";
+					filterCatalog("");
+					searchInput.focus();
+				}
+			});
+		}
+	}
+
+	function declineResult(count) {
+		const lastDigit = count % 10;
+		const lastTwoDigits = count % 100;
+		if (lastTwoDigits >= 11 && lastTwoDigits <= 19) return "результатов";
+		if (lastDigit === 1) return "результат";
+		if (lastDigit >= 2 && lastDigit <= 4) return "результата";
+		return "результатов";
 	}
 
 	// ============ КАРУСЕЛЬ ПРОМО ============
