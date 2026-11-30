@@ -43,6 +43,25 @@
 		}
 	}
 
+	// ============ ДИНАМИЧЕСКИЙ ГОД В КОПИРАЙТЕ ============
+	// Страховка: EJS-рендер уже подставляет серверный год в статический index.html.
+	// Если index.html не перегенерировался с прошлого года, выставляем год клиента.
+	function updateCopyrightYear() {
+		const yearEls = document.querySelectorAll(".copyright-year");
+		if (!yearEls.length) return; // элемента нет — тихо выходим
+		const currentYear = String(new Date().getFullYear());
+		yearEls.forEach((el) => {
+			if (el.textContent.trim() === currentYear) return; // год совпадает — DOM не трогаем
+			el.textContent = currentYear;
+			el.dataset.year = currentYear;
+			// Обновляем data-copyright-template на контейнере, если он есть
+			const container = el.closest("[data-copyright-template]");
+			if (container) {
+				container.dataset.copyrightTemplate = container.dataset.copyrightTemplate.replace(/\b(19|20)\d{2}\b/, currentYear);
+			}
+		});
+	}
+
 	function initPromoGallery() {
 		const gallery = document.querySelector(".promo-gallery");
 		if (!gallery) return;
@@ -1166,9 +1185,13 @@
 	}
 
 	// ============ ЗАПУСК ============
+	// Актуализация года в копирайте независимо от загрузки данных API
+	// (работает и на главной, и при прямом заходе на /catalog/<slug>)
 	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", updateCopyrightYear);
 		document.addEventListener("DOMContentLoaded", init);
 	} else {
+		updateCopyrightYear();
 		init();
 	}
 })();

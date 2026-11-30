@@ -493,7 +493,19 @@
       </div>
       
       <div class="footer-bottom">
-        <p><%= settings.copyright %></p>
+        <%
+          // Копирайт: если в строке есть 4-значный год — выводим актуальный год сервера,
+          // оборачивая его в span для клиентской актуализации. Если года нет — выводим как есть.
+          const copyrightRaw = settings.copyright || '';
+          const copyrightYearRegex = /\b(19|20)\d{2}\b/;
+          const copyrightYearMatch = copyrightRaw.match(copyrightYearRegex);
+          const escapeCopy = (s) => String(s)
+            .replace(/&/g, '&')
+            .replace(/</g, '<')
+            .replace(/>/g, '>')
+            .replace(/"/g, '"');
+        %>
+        <p class="footer-copyright"<% if (copyrightYearMatch) { %> data-copyright-template="<%= escapeCopy(copyrightRaw.replace(copyrightYearRegex, '{year}')) %>"<% } %>><% if (copyrightYearMatch) { %><%- escapeCopy(copyrightRaw.slice(0, copyrightYearMatch.index)) %><span class="copyright-year" data-year="<%= new Date().getFullYear() %>"><%= new Date().getFullYear() %></span><%- escapeCopy(copyrightRaw.slice(copyrightYearMatch.index + copyrightYearMatch[0].length)) %><% } else { %><%= copyrightRaw %><% } %></p>
       </div>
     </div>
   </footer>
