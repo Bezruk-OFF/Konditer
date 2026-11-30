@@ -717,6 +717,7 @@
           </div>
           <input type="file" id="promo-photos-input" accept="image/*" multiple style="display:none">
           <button type="button" class="btn btn-secondary btn-sm" data-action="addPromoPhotos">+ Добавить фото</button>
+          <p class="hint-text">💡 За раз можно загрузить до 50 фото, размер каждого — не более 15 МБ</p>
         </div>
       </div>
       <div class="form-actions">
@@ -795,6 +796,7 @@
               </div>
               
               <button type="button" class="btn btn-sm btn-secondary" style="margin-top:10px" data-action="addPortfolioPhoto" data-cat="${cat.id}">+ Добавить фото</button>
+              <p class="hint-text">💡 За раз можно загрузить до 50 фото, размер каждого — не более 15 МБ</p>
             </div>
           `,
 				)
@@ -2412,7 +2414,7 @@
               </div>
               <input type="file" id="dessert-photos-input" accept="image/*" multiple style="display:none">
               <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('dessert-photos-input').click()">+ Добавить фото</button>
-              <span style="font-size:12px;color:#888;margin-left:10px">Можно выбрать несколько</span>
+              <p class="hint-text">💡 Можно выбрать несколько фото. За раз можно загрузить до 50 фото, размер каждого — не более 15 МБ</p>
               <input type="hidden" name="photos" id="dessert-photos-field" value="${photosJson}">
               <input type="hidden" name="originalPhotos" value="${photosJson}">
             </div>
