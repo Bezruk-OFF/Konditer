@@ -14,6 +14,11 @@ const config = require("./config");
 const { convertToWebP } = require("./utils/imageConverter");
 const { renderIndex } = require("./utils/renderer");
 const { slugify, syncDessertSlugs } = require("./utils/slugify");
+const {
+	listBackups,
+	reconcileBackupRecords,
+	isSafeBackupName,
+} = require("./utils/backup");
 
 const app = express();
 
@@ -126,7 +131,6 @@ function readDB() {
 	return db;
 }
 
-
 // Сохранить базу данных
 function saveDB(data) {
 	fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2), "utf8");
@@ -175,6 +179,7 @@ function ensureDirs() {
 		path.join(config.paths.uploads, "portfolio"),
 		path.join(config.paths.uploads, "reviews"),
 		path.join(config.paths.uploads, "about"),
+		path.join(config.paths.uploads, "promo"),
 		path.join(config.paths.uploads, "logo"),
 		config.paths.qr,
 		config.paths.backups,
@@ -495,7 +500,14 @@ const upload = multer({
 	limits: { fileSize: config.uploadLimits.fileSize },
 });
 
-const validFolders = ["desserts", "portfolio", "reviews", "about", "logo"];
+const validFolders = [
+	"desserts",
+	"portfolio",
+	"reviews",
+	"about",
+	"promo",
+	"logo",
+];
 
 // POST /api/admin/upload
 app.post("/api/admin/upload", upload.single("file"), async (req, res) => {
@@ -1302,21 +1314,9 @@ app.get("/api/backup/list", (req, res) => {
 	}
 
 	const backupsPath = path.join(__dirname, config.paths.backups);
-	if (!fs.existsSync(backupsPath)) {
-		return res.json([]);
-	}
-
-	const files = fs
-		.readdirSync(backupsPath)
-		.filter((f) => f.endsWith(".zip"))
-		.map((f) => ({
-			name: f,
-			size: fs.statSync(path.join(backupsPath, f)).size,
-			date: fs.statSync(path.join(backupsPath, f)).mtime.toISOString(),
-		}))
-		.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-	res.json(files);
+	// Список строится строго по фактическим ZIP на диске: «мёртвых» записей
+	// о вручную удалённых архивах здесь быть не может.
+	res.json(listBackups(backupsPath));
 });
 
 // Create backup function
@@ -1399,6 +1399,9 @@ app.get("/api/backup/download/:filename", (req, res) => {
 	}
 
 	const filename = req.params.filename;
+	if (!isSafeBackupName(filename)) {
+		return res.status(400).json({ error: "Недопустимое имя файла" });
+	}
 	const filePath = path.join(__dirname, config.paths.backups, filename);
 
 	if (!fs.existsSync(filePath)) {
@@ -1575,6 +1578,24 @@ app.listen(config.port, "0.0.0.0", () => {
 		// Slug десертов: проставить/привести к виду slugify(name), уникальные
 		syncDessertSlugs(db.catalog);
 		saveDB(db);
+	}
+
+	// Сверка записей о бэкапах с диском (пункт 1 плана доработок):
+	// удаляем только подтверждённые записи об отсутствующих архивах,
+	// живые ZIP не трогаем, расписание не отключаем. Если записей нет —
+	// JSON не переписывается.
+	try {
+		const report = reconcileBackupRecords(
+			db.backups,
+			path.join(__dirname, config.paths.backups),
+		);
+		if (report.changed) {
+			db.backups = report.kept;
+			saveDB(db);
+		}
+		console.log(`Сверка бэкапов: ${report.message}`);
+	} catch (err) {
+		console.error("Ошибка сверки записей бэкапов:", err);
 	}
 
 	renderIndex(db).catch((err) => console.error("Initial render error:", err));
