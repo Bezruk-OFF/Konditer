@@ -2621,31 +2621,44 @@
 	}
 
 	// Локальный предпросмотр карточки десерта в стиле витрины.
-	// Показывает черновик из формы, не сохраняя его в базу.
+	// Разметка и классы повторяют карточку каталога (шаблон витрины),
+	// чтобы предпросмотр совпадал с реальным отображением: фото 3:4,
+	// вертикальная карточка. Черновик из формы не сохраняется в базу.
 	function showDessertPreview(draft) {
 		document.getElementById("dessert-preview-modal")?.remove();
-		const price = draft.price ? `${draft.price}${draft.unit ? " " + draft.unit : ""}` : "";
-		const oldPrice = draft.oldPrice ? `<span class="preview-old-price">${draft.oldPrice}</span> ` : "";
+		const price = draft.price
+			? `${draft.price}${draft.unit ? " " + draft.unit : " ₽"}`
+			: "";
+		const oldPrice = draft.oldPrice
+			? `<span class="old-price">${draft.oldPrice}</span>`
+			: "";
+		const orderText =
+			data?.settings?.orderButtonText || "Заказать";
 		const html = `
-				  <div class="modal-overlay active" id="dessert-preview-modal">
-				    <div class="modal-content dessert-preview-content">
-				      <div class="modal-header">
-				        <h3 class="modal-title">👁️ Предпросмотр карточки</h3>
-				        <button class="modal-close" id="dessert-preview-close">×</button>
-				      </div>
-				      <p class="hint-text">Так карточка будет выглядеть на витрине. Публикация не выполняется.</p>
-				      <article class="dessert-card dessert-preview-card">
-				        ${draft.image ? `<div class="preview-image"><img src="${draft.image}" alt="${draft.name}"></div>` : ""}
-				        <div class="preview-info">
-				          <h3>${draft.name || "Без названия"}</h3>
-				          ${draft.shortDescription ? `<p class="preview-desc">${draft.shortDescription}</p>` : ""}
-				          <div class="preview-price">${oldPrice}<span class="preview-current-price">${price}</span></div>
-				          <button type="button" class="btn btn-primary btn-sm" disabled>Заказать</button>
-				        </div>
-				      </article>
-				    </div>
-				  </div>
-				`;
+	     <div class="modal-overlay active" id="dessert-preview-modal">
+	       <div class="modal-content dessert-preview-content">
+	         <div class="modal-header">
+	           <h3 class="modal-title">👁️ Предпросмотр карточки</h3>
+	           <button class="modal-close" id="dessert-preview-close">×</button>
+	         </div>
+	         <p class="hint-text">Так карточка будет выглядеть на витрине. Публикация не выполняется.</p>
+	         <article class="dessert-card">
+	           ${draft.image ? `<div class="dessert-image"><img src="${draft.image}" alt="${draft.name || ""}"></div>` : ""}
+	           <div class="dessert-info">
+	             <h3>${draft.name || "Без названия"}</h3>
+	             ${draft.shortDescription ? `<p class="dessert-short-desc">${draft.shortDescription}</p>` : ""}
+	             <div class="dessert-cost">
+	               <div class="dessert-price">
+	                 ${oldPrice}
+	                 <span class="current-price">${price}</span>
+	               </div>
+	             </div>
+	             <button type="button" class="btn btn-primary btn-sm" disabled>${orderText}</button>
+	           </div>
+	         </article>
+	       </div>
+	     </div>
+	   `;
 		document.body.insertAdjacentHTML("beforeend", html);
 		const modal = document.getElementById("dessert-preview-modal");
 		modal?.querySelector("#dessert-preview-close")?.addEventListener("click", () =>
