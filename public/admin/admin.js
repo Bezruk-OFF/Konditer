@@ -2198,13 +2198,8 @@
 		if (!list || !btn) return;
 
 		const isExpanded = list.classList.contains("expanded");
-		const items = list.querySelectorAll(".dessert-item");
-		items.forEach((item, idx) => {
-			if (idx >= 3) {
-				item.classList.toggle("dessert-collapsed", !isExpanded);
-			}
-		});
 		list.classList.toggle("expanded");
+		const items = list.querySelectorAll(".dessert-item");
 		btn.textContent = isExpanded
 			? `Показать все десерты (${items.length})`
 			: "Свернуть";
@@ -3133,7 +3128,8 @@
 		const catalogList = document.getElementById("catalog-list");
 		if (catalogList && currentSection === "catalog") {
 			// Сортировка категорий
-			new Sortable(catalogList, {
+			if (catalogList.sortable) catalogList.sortable.destroy();
+			catalogList.sortable = new Sortable(catalogList, {
 				animation: 150,
 				ghostClass: "sortable-ghost",
 				draggable: ".catalog-category",
@@ -3141,11 +3137,10 @@
 				onEnd: async () => {
 					const items = [...catalogList.querySelectorAll(".catalog-category")];
 					data.catalog = items
-						.map((el, i) => {
+						.map((el) => {
 							const cat = data.catalog.find(
 								(c) => c.id === el.dataset.categoryId,
 							);
-							if (cat) cat.order = i;
 							return cat;
 						})
 						.filter(Boolean);
@@ -3155,7 +3150,8 @@
 
 			// Сортировка десертов внутри категорий
 			catalogList.querySelectorAll(".desserts-list").forEach((list) => {
-				new Sortable(list, {
+				if (list.sortable) list.sortable.destroy();
+				list.sortable = new Sortable(list, {
 					animation: 150,
 					ghostClass: "sortable-ghost",
 					draggable: ".dessert-item",

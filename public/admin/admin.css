@@ -705,6 +705,10 @@ body {
 	color: var(--text-secondary);
 }
 
+.dessert-item.dessert-unavailable .dessert-item-name .badge-status {
+	text-decoration: none;
+}
+
 .dessert-item.dessert-archived {
 	opacity: 0.6;
 	background: var(--bg-secondary);
