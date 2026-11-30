@@ -60,9 +60,8 @@
 				if (i === activeIndex) thumb.scrollIntoView({ block: "nearest", inline: "nearest" });
 			});
 		};
-		gallery.addEventListener("promo-lightbox-change", (event) => show(event.detail.index));
 		thumbnails.forEach((thumb) => thumb.addEventListener("click", () => show(Number(thumb.dataset.index))));
-		gallery.querySelector(".promo-gallery-main")?.addEventListener("click", () => { track("promo_click"); window.openLightbox?.(photos, activeIndex); });
+		gallery.querySelector(".promo-gallery-main")?.addEventListener("click", () => { track("promo_click"); window.openLightbox?.(photos, activeIndex, show); });
 		let startX = 0;
 		gallery.addEventListener("touchstart", (event) => { startX = event.changedTouches[0].screenX; }, { passive: true });
 		gallery.addEventListener("touchend", (event) => {
@@ -260,13 +259,17 @@
 
 		let images = [];
 		let currentIndex = 0;
+		let onImageChange = null;
 		let touchStartX = 0;
 		let touchEndX = 0;
 
-		// Функция открытия лайтбокса с набором фото
-		window.openLightbox = (imgArray, startIndex = 0) => {
+		// Функция открытия лайтбокса с набором фото.
+		// onChange (необязательный) вызывается при открытии и каждой смене фото,
+		// чтобы синхронизировать активное фото/миниатюры в исходной галерее.
+		window.openLightbox = (imgArray, startIndex = 0, onChange = null) => {
 			images = imgArray;
 			currentIndex = startIndex;
+			onImageChange = typeof onChange === "function" ? onChange : null;
 			showLightboxImage();
 			lightbox.classList.add("active");
 		};
@@ -274,10 +277,7 @@
 		function showLightboxImage() {
 			if (lightboxImg && images[currentIndex]) {
 				lightboxImg.src = images[currentIndex];
-				const promoGallery = document.querySelector(".promo-gallery");
-				if (promoGallery && promoGallery.dataset.photos === JSON.stringify(images)) {
-					promoGallery.dispatchEvent(new CustomEvent("promo-lightbox-change", { detail: { index: currentIndex } }));
-				}
+				if (onImageChange) onImageChange(currentIndex, images);
 			}
 		}
 
@@ -563,14 +563,14 @@
 			const thumbnailsHtml =
 				photos.length > 0
 					? photos
-							.map(
-								(p, i) => `
+						.map(
+							(p, i) => `
 				<div class="modal-thumbnail ${i === 0 ? "active" : ""}" data-index="${i}" data-src="${p}">
 					<img src="${p}" alt="${dessert.name}">
 				</div>
 			`,
-							)
-							.join("")
+						)
+						.join("")
 					: "";
 
 			// Цена
@@ -605,12 +605,22 @@
 			modal.classList.add("active");
 		}
 
+		// Синхронизация главного фото и активной миниатюры с лайтбоксом
+		function syncActivePhoto(index) {
+			currentActivePhotoIndex = index;
+			const mainImg = document.getElementById("modal-main-img");
+			if (mainImg && currentDessertPhotos[index]) mainImg.src = currentDessertPhotos[index];
+			document.querySelectorAll(".modal-thumbnail").forEach((t) => {
+				t.classList.toggle("active", parseInt(t.dataset.index) === index);
+			});
+		}
+
 		function initModalHandlers() {
 			// Клик по главному фото - открываем лайтбокс
 			const mainImg = document.getElementById("modal-main-img");
 			mainImg?.addEventListener("click", () => {
 				if (currentDessertPhotos.length > 0) {
-					openLightbox(currentDessertPhotos, currentActivePhotoIndex);
+					openLightbox(currentDessertPhotos, currentActivePhotoIndex, syncActivePhoto);
 				}
 			});
 
