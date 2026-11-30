@@ -488,8 +488,8 @@
         <h3 class="card-title">Цветовая схема</h3>
         <div class="color-grid">
           ${(s.colorPresets || [])
-						.map(
-							(preset) => `
+				.map(
+					(preset) => `
             <div class="color-preset ${cs.primary === preset.colors.primary ? "active" : ""}" 
                  onclick="applyColorPreset('${preset.name}')">
               <strong>${preset.name}</strong>
@@ -500,8 +500,8 @@
               </div>
             </div>
           `,
-						)
-						.join("")}
+				)
+				.join("")}
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -612,8 +612,8 @@
         <h3 class="card-title">Категории и десерты</h3>
         <div id="catalog-list">
           ${catalog
-						.map(
-							(cat) => `
+				.map(
+					(cat) => `
             <div class="catalog-category ${!cat.isVisible ? "category-hidden" : ""}" data-category-id="${cat.id}">
               <div class="category-header">
                 <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px">☰</span>
@@ -627,9 +627,9 @@
               </div>
               <div class="desserts-list" data-category-id="${cat.id}">
                 ${(cat.desserts || [])
-									.sort((a, b) => (a.order || 0) - (b.order || 0))
-									.map(
-										(d) => `
+							.sort((a, b) => (a.order || 0) - (b.order || 0))
+							.map(
+								(d) => `
                    <div class="dessert-item ${!d.isAvailable ? "dessert-unavailable" : ""}" data-dessert-id="${d.id}">
                      <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px;align-self:center">☰</span>
                      <div class="dessert-img-wrapper">
@@ -648,14 +648,14 @@
                     </div>
                   </div>
                 `,
-									)
-									.join("")}
+							)
+							.join("")}
               </div>
               <button type="button" class="btn btn-sm btn-primary" style="margin-top:10px" data-action="addDessert" data-cat="${cat.id}">+ Добавить десерт</button>
             </div>
           `,
-						)
-						.join("")}
+				)
+				.join("")}
         </div>
         <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addCategory">+ Добавить категорию</button>
       </div>
@@ -712,7 +712,7 @@
             ${(p.images || []).map((photo, i) => `
               <div class="photo-item promo-photo-item" data-photo="${encodeURIComponent(photo)}" title="Перетащите, чтобы изменить порядок">
                 <img class="promo-photo-img" src="${photo}" alt="Фото акции ${i + 1}">
-                <button type="button" class="btn btn-xs photo-btn-top-right photo-btn-delete" data-action="deletePromoPhoto" data-index="${i}" title="Удалить фото">×</button>
+                <button type="button" class="btn btn-xs photo-btn-top-right photo-btn-delete" data-action="deletePromoPhoto" data-photo="${encodeURIComponent(photo)}" title="Удалить фото">×</button>
               </div>`).join("")}
           </div>
           <input type="file" id="promo-photos-input" accept="image/*" multiple style="display:none">
@@ -754,8 +754,8 @@
         <p class="hint-text">💡 Перетащите категории для изменения порядка</p>
         <div id="portfolio-list" class="sortable-list portfolio-sortable">
           ${categories
-						.map(
-							(cat) => `
+				.map(
+					(cat) => `
             <div class="catalog-category portfolio-cat ${!cat.isVisible ? "category-hidden" : ""}" data-category-id="${cat.id}">
               <div class="category-header">
                 <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999">☰</span>
@@ -771,35 +771,34 @@
               <div class="portfolio-photos-section" id="photos-section-${cat.id}">
                 <div class="photos-row photos-sortable" id="photos-row-${cat.id}" data-category="${cat.id}">
                   ${(cat.photos || [])
-										.map(
-											(photo, i) => `
+							.map(
+								(photo, i) => `
                      <div class="photo-thumb ${cat.coverPhoto === photo ? "photo-cover" : ""} ${i === 0 && !cat.coverPhoto ? "photo-cover" : ""}" 
                          data-index="${i}" data-photo="${encodeURIComponent(photo)}">
                       <img src="${photo}" alt="Фото ${i + 1}">
                       <button type="button" class="btn btn-xs photo-btn-top-left photo-btn-cover" data-action="setPortfolioCover" data-cat="${cat.id}" data-photo="${encodeURIComponent(photo)}" title="Сделать обложкой">★</button>
-                      <button type="button" class="btn btn-xs photo-btn-top-right photo-btn-delete" data-action="deletePortfolioPhoto" data-cat="${cat.id}" data-index="${i}" title="Удалить">×</button>
+                      <button type="button" class="btn btn-xs photo-btn-top-right photo-btn-delete" data-action="deletePortfolioPhoto" data-cat="${cat.id}" data-photo="${encodeURIComponent(photo)}" title="Удалить">×</button>
                       ${cat.coverPhoto === photo || (i === 0 && !cat.coverPhoto) ? '<span class="cover-badge">Обложка</span>' : ""}
                     </div>
                   `,
-										)
-										.join("")}
+							)
+							.join("")}
                 </div>
-                ${
-									(cat.photos || []).length > MAX_VISIBLE_PHOTOS
-										? `
+                ${(cat.photos || []).length > MAX_VISIBLE_PHOTOS
+							? `
                   <button type="button" class="btn btn-sm btn-secondary" onclick="togglePhotosGrid('${cat.id}')" id="toggle-btn-${cat.id}" style="margin-top:10px">
                     Показать все ${(cat.photos || []).length} фото
                   </button>
                 `
-										: ""
-								}
+							: ""
+						}
               </div>
               
               <button type="button" class="btn btn-sm btn-secondary" style="margin-top:10px" data-action="addPortfolioPhoto" data-cat="${cat.id}">+ Добавить фото</button>
             </div>
           `,
-						)
-						.join("")}
+				)
+				.join("")}
         </div>
         <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addPortfolioCategory">+ Добавить категорию</button>
       </div>
@@ -932,7 +931,7 @@
 			try {
 				const formData = new FormData();
 				formData.append("file", file);
-				formData.append("folder", "about");
+				formData.append("folder", "promo");
 				const response = await fetch("/api/admin/upload", { method: "POST", body: formData });
 				const result = await response.json();
 				if (result.url) data.promo.images.push(result.url);
@@ -945,8 +944,13 @@
 		showToast(`Загружено ${files.length} фото`);
 	}
 
-	async function deletePromoPhoto(index) {
-		if (!Number.isInteger(index) || index < 0) return;
+	async function deletePromoPhoto(photoEncoded) {
+		if (typeof photoEncoded !== "string") return;
+		const photo = decodeURIComponent(photoEncoded);
+		// Индекс определяем по актуальному списку, а не по устаревшему data-index из DOM
+		// (после перетаскивания атрибут не обновляется).
+		const index = (data.promo?.images || []).indexOf(photo);
+		if (index === -1) return;
 		try {
 			const response = await fetch(`/api/admin/promo/images/${index}`, {
 				method: "DELETE",
@@ -987,8 +991,8 @@
         <p class="hint-text">💡 Перетащите вопросы для изменения порядка</p>
         <div id="faq-list" class="sortable-list faq-sortable">
           ${faq
-						.map(
-							(item, i) => `
+				.map(
+					(item, i) => `
             <div class="list-item faq-item-admin ${item.isVisible === false ? "faq-hidden" : ""}" data-faq-id="${item.id}" data-index="${i}">
               <span class="drag-handle faq-drag">☰</span>
               <div class="list-item-info">
@@ -1005,8 +1009,8 @@
               </div>
             </div>
           `,
-						)
-						.join("")}
+				)
+				.join("")}
         </div>
         <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addFAQ">+ Добавить вопрос</button>
       </div>
@@ -1042,8 +1046,8 @@
         <p class="hint-text">📌 В отзыве можно указать текст или загрузить скриншот.</p>
 			<div id="reviews-list" class="sortable-list">
 			  ${reviews
-					.map(
-						(item, i) => `
+				.map(
+					(item, i) => `
             <div class="list-item review-item-admin ${item.isVisible === false ? "review-hidden" : ""}" data-review-id="${item.id}" data-index="${i}">
               <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px">☰</span>
               <div class="list-item-info">
@@ -1060,8 +1064,8 @@
               </div>
             </div>
           `,
-					)
-					.join("")}
+				)
+				.join("")}
         </div>
         <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addReview">+ Добавить отзыв</button>
       </div>
@@ -1144,16 +1148,16 @@
         <h3 class="card-title">Порядок секций (перетащите для изменения)</h3>
         <ul id="sections-sortable" class="list-item" style="flex-direction:column;gap:10px">
           ${sections
-						.filter((s) => allSections.includes(s))
-						.map(
-							(s) => `
+				.filter((s) => allSections.includes(s))
+				.map(
+					(s) => `
             <li class="list-item" data-section="${s}" style="cursor:move">
               <span>☰</span>
               <span style="flex:1;margin-left:10px">${titles[s] || s}</span>
             </li>
           `,
-						)
-						.join("")}
+				)
+				.join("")}
         </ul>
         <p style="margin-top:15px;color:var(--text-secondary)">Перетащите секции, чтобы изменить их порядок на сайте.</p>
       </div>
@@ -1628,7 +1632,13 @@
 	async function renderBackups() {
 		let backups = [];
 		try {
-			backups = await fetchAdminJson("/api/backup/list", "Ошибка загрузки списка бэкапов");
+			const raw = await fetchAdminJson("/api/backup/list", "Ошибка загрузки списка бэкапов");
+			// Список формируется на сервере по фактическим ZIP на диске.
+			// Здесь только защитная нормализация: пропускаем записи без имени,
+			// чтобы в разметке не появилось кнопок «Скачать» в никуда.
+			backups = (Array.isArray(raw) ? raw : []).filter(
+				(b) => b && typeof b.name === "string" && b.name.endsWith(".zip"),
+			);
 		} catch (err) {
 			console.error("Ошибка загрузки списка бэкапов:", err);
 			return `<div class="card"><p style="color:var(--danger);padding:20px">Не удалось загрузить список бэкапов: ${err.message}</p></div>`;
@@ -1643,8 +1653,8 @@
         <div id="backups-list">
           ${backups.length === 0 ? '<p style="color:var(--text-secondary)">Нет сохранённых бэкапов</p>' : ""}
           ${backups
-						.map(
-							(b) => `
+				.map(
+					(b) => `
             <div class="backup-item">
               <div class="backup-info">
                 <span class="backup-name">${b.name}</span>
@@ -1656,8 +1666,8 @@
               </div>
             </div>
           `,
-						)
-						.join("")}
+				)
+				.join("")}
         </div>
       </div>
     `;
@@ -1684,7 +1694,7 @@
 				document.getElementById("promo-photos-input")?.click();
 				break;
 			case "deletePromoPhoto":
-				await deletePromoPhoto(Number(e.target.dataset.index));
+				await deletePromoPhoto(e.target.dataset.photo);
 				break;
 			case "saveSections":
 				await saveSectionsOrder();
@@ -1728,10 +1738,7 @@
 				break;
 			}
 			case "deletePortfolioPhoto":
-				await deletePortfolioPhoto(
-					e.target.dataset.cat,
-					parseInt(e.target.dataset.index),
-				);
+				await deletePortfolioPhoto(e.target.dataset.cat, e.target.dataset.photo);
 				break;
 			case "setPortfolioCover":
 				await setPortfolioCover(e.target.dataset.cat, e.target.dataset.photo);
@@ -2255,6 +2262,78 @@
 	let currentDessertPhotos = [];
 	let originalDessert = null; // Ссылка на оригинальный десерт для сохранения order и других полей
 
+	// Вспомогательные функции для работы с фотографиями десерта.
+	// Объявлены на уровне модуля, чтобы глобальный обработчик onclick
+	// window.deleteCurrentDessertPhoto имел к ним доступ вне замыкания модалки.
+	function getCurrentPhotos() {
+		// Всегда возвращаем копию глобальной переменной как источник истины
+		const result = [...currentDessertPhotos];
+
+		// Опционально синхронизируем с DOM если поле существует и валидно
+		try {
+			const field = document.getElementById("dessert-photos-field");
+			const val = field?.value;
+			if (val && typeof val === "string" && val.trim().length >= 2) {
+				const parsed = JSON.parse(val);
+				if (Array.isArray(parsed)) {
+					// Если DOM содержит валидный массив, используем его и синхронизируем
+					currentDessertPhotos = [...parsed];
+					return [...parsed];
+				}
+			}
+		} catch {
+			// Игнорируем ошибки парсинга, используем глобальную переменную
+		}
+
+		return result;
+	}
+
+	function setCurrentPhotos(photos) {
+		// Обновляем глобальную переменную
+		currentDessertPhotos = [...photos];
+		// Обновляем DOM поле - ВСЕГДА записываем валидный JSON
+		const field = document.getElementById("dessert-photos-field");
+		if (field) {
+			field.value = JSON.stringify([...photos]);
+		}
+	}
+
+	function initPhotosSortable() {
+		const grid = document.getElementById("dessert-photos-grid");
+		if (!grid || typeof Sortable === "undefined") return;
+
+		// Удаляем предыдущий экземпляр Sortable если есть
+		if (grid._sortable) {
+			grid._sortable.destroy();
+		}
+
+		grid._sortable = new Sortable(grid, {
+			animation: 150,
+			ghostClass: "sortable-ghost",
+			draggable: ".photo-item",
+			// Кнопка «×» внутри карточки: клик не должен становиться перетаскиванием
+			filter: "button, a, input, label, select, textarea",
+			preventOnFilter: false,
+			onEnd: (evt) => {
+				// Реального перемещения не было — пропускаем сохранение
+				if (evt.oldIndex === evt.newIndex) return;
+				const items = [...grid.querySelectorAll(".photo-item")];
+
+				// Получаем фото из data-photo атрибутов
+				const reordered = items
+					.map((item) => {
+						const encoded = item.dataset.photo;
+						return encoded ? decodeURIComponent(encoded) : null;
+					})
+					.filter(Boolean);
+
+				setCurrentPhotos(reordered);
+				renderDessertPhotos(reordered);
+				initPhotosSortable(); // Пересоздаём после рендера
+			},
+		});
+	}
+
 	function showDessertModal(dessert = null, catId) {
 		const isEdit = !!dessert;
 		// Инициализируем глобальное состояние
@@ -2316,21 +2395,20 @@
 			<div class="form-group">
 				<label>Фотографии (главное фото — первое)</label>
 				<div id="dessert-photos-grid" class="photos-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin-bottom:10px">
-					${
-						currentDessertPhotos.length > 0
-							? currentDessertPhotos
-									.map(
-										(photo, i) => `
+					${currentDessertPhotos.length > 0
+				? currentDessertPhotos
+					.map(
+						(photo, i) => `
                   <div class="photo-item" data-index="${i}" data-photo="${encodeURIComponent(photo)}" style="position:relative">
                     <img src="${photo}" style="width:80px;height:80px;object-fit:cover;border-radius:8px">
-                    <button type="button" class="btn btn-danger btn-sm" style="position:absolute;top:2px;right:2px;padding:2px 6px" onclick="deleteDessertPhoto('${catId}', '${dessertId}', ${i})">×</button>
+                    <button type="button" class="btn btn-danger btn-sm" style="position:absolute;top:2px;right:2px;padding:2px 6px" onclick="deleteCurrentDessertPhoto(${i})">×</button>
                     ${i === 0 ? '<span style="position:absolute;bottom:2px;left:2px;font-size:10px;background:rgba(0,0,0,0.6);color:#fff;padding:1px 4px;border-radius:3px">👑</span>' : ""}
                   </div>
                 `,
-									)
-									.join("")
-							: '<div style="color:#888;font-size:12px;padding:10px">Нет фотографий</div>'
-					}
+					)
+					.join("")
+				: '<div style="color:#888;font-size:12px;padding:10px">Нет фотографий</div>'
+			}
               </div>
               <input type="file" id="dessert-photos-input" accept="image/*" multiple style="display:none">
               <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('dessert-photos-input').click()">+ Добавить фото</button>
@@ -2389,71 +2467,6 @@
 		// Инициализация перетаскивания фотографий
 		initPhotosSortable();
 
-		// Вспомогательные функции для работы с фотографиями
-		// Используем currentDessertPhotos как источник истины
-		function getCurrentPhotos() {
-			// Всегда возвращаем копию глобальной переменной как источник истины
-			const result = [...currentDessertPhotos];
-
-			// Опционально синхронизируем с DOM если поле существует и валидно
-			try {
-				const field = document.getElementById("dessert-photos-field");
-				const val = field?.value;
-				if (val && typeof val === "string" && val.trim().length >= 2) {
-					const parsed = JSON.parse(val);
-					if (Array.isArray(parsed)) {
-						// Если DOM содержит валидный массив, используем его и синхронизируем
-						currentDessertPhotos = [...parsed];
-						return [...parsed];
-					}
-				}
-			} catch {
-				// Игнорируем ошибки парсинга, используем глобальную переменную
-			}
-
-			return result;
-		}
-
-		function setCurrentPhotos(photos) {
-			// Обновляем глобальную переменную
-			currentDessertPhotos = [...photos];
-			// Обновляем DOM поле - ВСЕГДА записываем валидный JSON
-			const field = document.getElementById("dessert-photos-field");
-			if (field) {
-				field.value = JSON.stringify([...photos]);
-			}
-		}
-
-		function initPhotosSortable() {
-			const grid = document.getElementById("dessert-photos-grid");
-			if (!grid || typeof Sortable === "undefined") return;
-
-			// Удаляем предыдущий экземпляр Sortable если есть
-			if (grid._sortable) {
-				grid._sortable.destroy();
-			}
-
-			grid._sortable = new Sortable(grid, {
-				animation: 150,
-				ghostClass: "sortable-ghost",
-				draggable: ".photo-item",
-				onEnd: () => {
-					const items = [...grid.querySelectorAll(".photo-item")];
-
-					// Получаем фото из data-photo атрибутов
-					const reordered = items
-						.map((item) => {
-							const encoded = item.dataset.photo;
-							return encoded ? decodeURIComponent(encoded) : null;
-						})
-						.filter(Boolean);
-
-					setCurrentPhotos(reordered);
-					renderDessertPhotos(reordered);
-					initPhotosSortable(); // Пересоздаём после рендера
-				},
-			});
-		}
 
 		document
 			.getElementById("dessert-form")
@@ -2539,42 +2552,6 @@
 		}
 	};
 
-	window.deleteDessertPhoto = async (catId, dessertId, index) => {
-		const cat = data.catalog.find((c) => c.id === catId);
-		if (!cat) return;
-
-		const dessert = cat.desserts.find((d) => d.id === dessertId);
-		if (!dessert) return;
-
-		const removed = dessert.photos.splice(index, 1)[0];
-		dessert.image = dessert.photos[0] || "";
-
-		// Удаляем файл с диска
-		if (removed) {
-			await deleteFileFromDisk(removed);
-		}
-
-		// Сохраняем без перерендера секции, просто закрываем и переоткрываем модалку
-		closeModal();
-
-		// Сохраняем на сервер
-		await fetch("/api/admin/catalog", {
-			method: "PUT",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(data.catalog),
-		});
-
-		// Перезагружаем данные
-		await loadData();
-
-		// Открываем модалку заново
-		showDessertModal(
-			data.catalog
-				.find((c) => c.id === catId)
-				?.desserts.find((d) => d.id === dessertId),
-			catId,
-		);
-	};
 
 	async function deleteDessert(id) {
 		if (!confirm("Удалить десерт со всеми фотографиями?")) return;
@@ -2667,11 +2644,16 @@
 		showToast(`Загружено ${files.length} фото`);
 	}
 
-	async function deletePortfolioPhoto(catId, index) {
+	async function deletePortfolioPhoto(catId, photoEncoded) {
 		const cat = data.portfolio?.categories?.find((c) => c.id === catId);
 		if (!cat) return;
 
-		const photo = cat.photos[index];
+		// Идентифицируем фото по URL, а не по индексу из DOM,
+		// который устаревает после перетаскивания миниатюр.
+		const photo = decodeURIComponent(photoEncoded || "");
+		const index = (cat.photos || []).indexOf(photo);
+		if (index === -1) return;
+
 		if (photo) {
 			await deleteFileFromServer(photo);
 		}
@@ -3152,11 +3134,16 @@
 					ghostClass: "sortable-ghost",
 					chosenClass: "sortable-chosen",
 					draggable: ".photo-thumb",
+					// Кнопки «★» и «×» внутри миниатюры: клик не должен начинать drag
+					filter: "button, a, input, label, select, textarea",
+					preventOnFilter: false,
 					delay: 150,
 					delayOnTouchOnly: true,
 					touchStartThreshold: 3,
 					forceFallback: true,
-					onEnd: async () => {
+					onEnd: async (evt) => {
+						// Реального перемещения не было — не пересохраняем порядок
+						if (evt.oldIndex === evt.newIndex) return;
 						const catId = list.dataset.category;
 						const cat = data.portfolio?.categories?.find((c) => c.id === catId);
 						if (!cat) return;
@@ -3261,11 +3248,17 @@
 			ghostClass: "sortable-ghost",
 			chosenClass: "sortable-chosen",
 			draggable: ".photo-item",
+			// Клики по кнопкам внутри карточки не должны начинать перетаскивание,
+			// иначе forceFallback перехватывает mousedown и delete не срабатывает с первого раза
+			filter: "button, a, input, label, select, textarea",
+			preventOnFilter: false,
 			delay: 150,
 			delayOnTouchOnly: true,
 			touchStartThreshold: 3,
 			forceFallback: true,
-			onEnd: async () => {
+			onEnd: async (evt) => {
+				// Порядок не менялся (клик вместо реального drag) — ничего не сохраняем
+				if (evt.oldIndex === evt.newIndex) return;
 				data.promo.images = [...grid.querySelectorAll(".photo-item")]
 					.map((item) => decodeURIComponent(item.dataset.photo))
 					.filter(Boolean);
@@ -3302,7 +3295,7 @@
 		const folderMap = {
 			logoImage: "logo",
 			heroBackgroundImage: "about",
-			promoBackgroundImage: "about",
+			promoBackgroundImage: "promo",
 			aboutPhoto: "about",
 			image: "desserts",
 			screenshot: "reviews",
