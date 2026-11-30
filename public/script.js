@@ -542,6 +542,8 @@
 			card.addEventListener("click", (e) => {
 				// Если кликнули на кнопку заказа - открываем поповер, не модалку
 				if (e.target.closest('[data-action="order"]')) {
+					const cardDessert = findDessert(card.dataset.id);
+					if (cardDessert) currentOrderContext = dessertOrderContext(cardDessert);
 					openContactPopover(e);
 					return;
 				}
@@ -675,6 +677,11 @@
 					e.preventDefault();
 					e.stopPropagation();
 					track("order_click", { id: String(currentDessertId ?? ""), label: currentDessertName });
+					currentOrderContext = dessertOrderContext({
+						id: currentDessertId,
+						name: currentDessertName,
+						slug: findDessert(currentDessertId)?.slug,
+					});
 					// Сначала закрываем модалку
 					requestCloseModal();
 					// Затем открываем поповер с небольшой задержкой
@@ -723,6 +730,7 @@
 			e.stopPropagation();
 			e.stopImmediatePropagation();
 		}
+		renderOrderContextInPopover();
 		// Используем setTimeout чтобы глобальный обработчик не закрыл поповер сразу
 		setTimeout(() => {
 			contactPopover.classList.add("active");
@@ -733,7 +741,105 @@
 	function openContactPopoverDirect() {
 		const contactPopover = document.getElementById("contact-popover");
 		if (contactPopover) {
+			renderOrderContextInPopover();
 			contactPopover.classList.add("active");
+		}
+	}
+
+	// ============ КОНТЕКСТ ЗАКАЗА В ПОПОВЕРЕ КОНТАКТОВ ============
+	// Текущий выбранный десерт: { name, url }. null — заказ без контекста.
+	let currentOrderContext = null;
+	// Исходные href каналов, чтобы не накапливать query-параметры prefilled-сообщения
+	const channelOriginalHref = new WeakMap();
+
+	// Собирает контекст заказа из десерта: название и абсолютная ссылка на карточку
+	function dessertOrderContext(dessert) {
+		if (!dessert || !dessert.name) return null;
+		const slug = dessert.slug || slugify(dessert.name);
+		const url = `${location.origin}/catalog/${encodeURIComponent(slug)}`;
+		return { name: dessert.name, url };
+	}
+
+	// Текст сообщения для каналов и кнопки «Скопировать данные заказа»
+	function buildOrderMessage() {
+		if (!currentOrderContext) return "";
+		return `Здравствуйте! Хочу заказать: ${currentOrderContext.name}\n${currentOrderContext.url}`;
+	}
+
+	// Добавляет параметр к URL, учитывая уже существующую query-строку
+	function appendQuery(url, key, value) {
+		const encoded = encodeURIComponent(value);
+		const sep = url.includes("?") ? "&" : "?";
+		return `${url}${sep}${key}=${encoded}`;
+	}
+
+	// Каналы, поддерживающие предварительное заполнение сообщения в ссылке.
+	// Для остальных оставляем исходную ссылку и делаем ставку на кнопку копирования.
+	const PREFILL_CHANNELS = {
+		whatsapp: (url, text) => appendQuery(url, "text", text),
+		vk: (url, text) => appendQuery(url, "message", text),
+	};
+
+	// Обновляет поповер под текущий контекст заказа: показывает блок заказа,
+	// наполняет поддерживаемые каналы prefilled-сообщением, остальные оставляет как есть.
+	function renderOrderContextInPopover() {
+		const contactPopover = document.getElementById("contact-popover");
+		if (!contactPopover) return;
+
+		const orderBox = contactPopover.querySelector("#contact-popover-order");
+		const orderName = contactPopover.querySelector("#contact-popover-order-name");
+
+		const chatLinks = contactPopover.querySelectorAll("a[data-platform]");
+		const message = buildOrderMessage();
+
+		chatLinks.forEach((link) => {
+			const platform = link.dataset.platform;
+			if (!channelOriginalHref.has(link)) channelOriginalHref.set(link, link.getAttribute("href") || "");
+			const original = channelOriginalHref.get(link);
+			const prefill = PREFILL_CHANNELS[platform];
+			if (message && prefill && original) {
+				link.setAttribute("href", prefill(original, message));
+			} else {
+				link.setAttribute("href", original);
+			}
+		});
+
+		if (currentOrderContext && orderBox && orderName) {
+			orderName.textContent = currentOrderContext.name;
+			orderBox.hidden = false;
+		} else if (orderBox) {
+			orderBox.hidden = true;
+		}
+	}
+
+	// Копирует данные заказа в буфер обмена с запасным вариантом
+	async function copyOrderData(btn) {
+		const message = buildOrderMessage();
+		if (!message) return;
+		try {
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				await navigator.clipboard.writeText(message);
+			} else {
+				const ta = document.createElement("textarea");
+				ta.value = message;
+				ta.style.position = "fixed";
+				ta.style.opacity = "0";
+				document.body.appendChild(ta);
+				ta.select();
+				document.execCommand("copy");
+				document.body.removeChild(ta);
+			}
+			if (btn) {
+				const original = btn.textContent;
+				btn.textContent = "Скопировано";
+				btn.classList.add("copied");
+				setTimeout(() => {
+					btn.textContent = original;
+					btn.classList.remove("copied");
+				}, 2000);
+			}
+		} catch (err) {
+			// Копирование недоступно — сообщение остаётся видимым на кнопке канала
 		}
 	}
 
@@ -973,13 +1079,25 @@
 		if (!contactBtn || !contactPopover) return;
 
 		// Открытие поповера
-		document.querySelector('[data-open-contact][data-stats="promo-click"]')?.addEventListener("click", openContactPopover);
+		document.querySelector('[data-open-contact][data-stats="promo-click"]')?.addEventListener("click", (e) => {
+			currentOrderContext = null;
+			openContactPopover(e);
+		});
 
 		contactBtn.addEventListener("click", (e) => {
 			e.preventDefault();
 			e.stopPropagation();
+			// Общая кнопка «Связаться» — заказ без конкретного десерта
+			currentOrderContext = null;
+			renderOrderContextInPopover();
 			contactPopover.classList.toggle("active");
 			sendStats("/api/stats/click", { type: "phone", target: "popover" });
+		});
+
+		// Копирование данных заказа
+		contactPopover.querySelector("#contact-copy-btn")?.addEventListener("click", (e) => {
+			e.preventDefault();
+			copyOrderData(e.currentTarget);
 		});
 
 		// Закрытие поповера

@@ -132,6 +132,11 @@
           <%= settings.contacts.phone %>
         </a>
       <% } %>
+      <div class="contact-popover-order" id="contact-popover-order" hidden>
+        <div class="contact-popover-order-label">Заказ</div>
+        <div class="contact-popover-order-name" id="contact-popover-order-name"></div>
+        <button type="button" class="contact-copy-btn" id="contact-copy-btn">Скопировать данные заказа</button>
+      </div>
       <div class="contact-popover-chats">
         <% const chats = settings.chats || settings.socialLinks || {}; %>
         <% if (chats.whatsapp) { %>

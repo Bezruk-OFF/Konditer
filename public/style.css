@@ -323,6 +323,56 @@ ol {
 	color: var(--primary);
 }
 
+.contact-popover-order {
+	margin-bottom: 16px;
+	padding: 12px;
+	border-radius: 12px;
+	background: rgba(0, 0, 0, 0.04);
+}
+
+.contact-popover-order-label {
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	opacity: 0.6;
+	margin-bottom: 4px;
+}
+
+.contact-popover-order-name {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--text);
+	margin-bottom: 10px;
+	overflow-wrap: anywhere;
+}
+
+.contact-copy-btn {
+	width: 100%;
+	min-height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border: 1px solid var(--primary);
+	border-radius: 10px;
+	background: transparent;
+	color: var(--primary);
+	font-size: 0.9rem;
+	cursor: pointer;
+	transition: var(--transition);
+}
+
+.contact-copy-btn:hover {
+	background: var(--primary);
+	color: #fff;
+}
+
+.contact-copy-btn.copied {
+	background: var(--primary);
+	color: #fff;
+}
+
 .contact-popover-chats {
 	display: flex;
 	flex-direction: column;
