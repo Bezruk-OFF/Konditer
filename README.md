@@ -109,7 +109,7 @@ sudo certbot --nginx -d your-domain.com
 ## 📂 Структура проекта
 
 ```
-konditer_2.1/
+konditer/
 ├── config.js          # Конфигурация
 ├── server.js          # Express сервер
 ├── package.json
