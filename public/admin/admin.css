@@ -1851,3 +1851,129 @@ textarea.portfolio-subtitle-text:focus {
 		width: 100%;
 	}
 }
+
+/* ============ КАТАЛОГ: МОБИЛЬНАЯ АДАПТАЦИЯ ============ */
+/* Маленькие отступы и перенос длинных строк, чтобы блоки каталога
+   (категории, карточки десертов, списки, формы) не «разъезжались»
+   на узких экранах. */
+@media (max-width: 768px) {
+	.content {
+		padding: 15px;
+		max-width: 100%;
+	}
+
+	.section-title {
+		font-size: 1.4rem;
+		margin-bottom: 18px;
+	}
+
+	.card {
+		padding: 16px;
+	}
+
+	.card-title {
+		font-size: 1.05rem;
+		padding-bottom: 12px;
+		margin-bottom: 16px;
+	}
+
+	/* Категория каталога */
+	.catalog-category {
+		padding: 14px;
+		margin-bottom: 18px;
+	}
+
+	.category-header {
+		align-items: stretch;
+	}
+
+	/* Название категории — на всю ширину строки.
+	   Инлайн-стиль flex:1 у input перебиваем через !important. */
+	.category-header .input {
+		flex: 1 1 100% !important;
+		width: 100%;
+		margin-right: 0 !important;
+	}
+
+	.category-header .toggle {
+		margin: 0 8px 0 0 !important;
+	}
+
+	/* Строка десерта: элементы переносятся, действия уходят вниз */
+	.dessert-item {
+		flex-wrap: wrap;
+		gap: 10px;
+		padding: 10px;
+	}
+
+	.dessert-img-wrapper,
+	.dessert-item img {
+		width: 56px;
+		height: 56px;
+	}
+
+	.dessert-item-info {
+		flex: 1 1 55%;
+	}
+
+	.dessert-item .list-item-actions {
+		width: 100%;
+		justify-content: flex-start;
+	}
+
+	/* Кнопка «Добавить десерт» */
+	.catalog-category > .btn {
+		width: 100%;
+	}
+
+	/* Общие списки секций (портфолио, FAQ, отзывы) */
+	.list-item,
+	.faq-item-admin,
+	.review-item-admin,
+	.portfolio-cat {
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.list-item-actions .btn,
+	.faq-item-admin .list-item-actions .btn,
+	.review-item-admin .list-item-actions .btn {
+		flex: 0 0 auto;
+	}
+
+	/* Сетка фото десерта в модалке */
+	#dessert-photos-grid {
+		grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)) !important;
+	}
+
+	/* Кнопки формы */
+	.form-actions {
+		flex-wrap: wrap;
+	}
+
+	.form-actions .btn {
+		flex: 1 1 100%;
+	}
+}
+
+@media (max-width: 480px) {
+	.content {
+		padding: 12px;
+	}
+
+	.card {
+		padding: 13px;
+	}
+
+	.catalog-category {
+		padding: 12px;
+	}
+
+	.dessert-item-name {
+		font-size: 0.95rem;
+	}
+
+	.dessert-item-price {
+		font-size: 0.9rem;
+	}
+}
