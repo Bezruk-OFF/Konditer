@@ -8,6 +8,126 @@
 	let data = null;
 	let currentSection = "settings";
 
+	const FALLBACK_COLOR_PRESETS = [
+		{
+			name: "Карамельное пралине",
+			colors: {
+				primary: "#C86D44",
+				primaryHover: "#B05A34",
+				bg: "#FFF8F3",
+				text: "#2C1E18",
+				cardBg: "#FFFFFF",
+			},
+		},
+		{
+			name: "Малиновый велюр",
+			colors: {
+				primary: "#C93B63",
+				primaryHover: "#AD2E52",
+				bg: "#FDF6F8",
+				text: "#2B1922",
+				cardBg: "#FFFFFF",
+			},
+		},
+		{
+			name: "Фисташковый ганаш",
+			colors: {
+				primary: "#4A7C59",
+				primaryHover: "#3B6648",
+				bg: "#F4F8F4",
+				text: "#1E2B22",
+				cardBg: "#FFFFFF",
+			},
+		},
+		{
+			name: "Черничный мусс",
+			colors: {
+				primary: "#5B4B8A",
+				primaryHover: "#493B73",
+				bg: "#F6F5FA",
+				text: "#211D30",
+				cardBg: "#FFFFFF",
+			},
+		},
+		{
+			name: "Вишнёвый трюфель",
+			colors: {
+				primary: "#9E2A3B",
+				primaryHover: "#82202F",
+				bg: "#FAF5F2",
+				text: "#241718",
+				cardBg: "#FFFDFB",
+			},
+		},
+		{
+			name: "Медовый цитрус",
+			colors: {
+				primary: "#C97A1E",
+				primaryHover: "#AD6615",
+				bg: "#FFFBF2",
+				text: "#2B2114",
+				cardBg: "#FFFFFF",
+			},
+		},
+		{
+			name: "Морская соль и эспрессо",
+			colors: {
+				primary: "#2E6F73",
+				primaryHover: "#23585B",
+				bg: "#F4F7F7",
+				text: "#1C2526",
+				cardBg: "#FFFFFF",
+			},
+		},
+	];
+
+	function getColorPresets() {
+		const presets = data?.settings?.colorPresets;
+		return Array.isArray(presets) && presets.length > 0
+			? presets
+			: FALLBACK_COLOR_PRESETS;
+	}
+
+	function normalizeHex(val) {
+		if (!val || typeof val !== "string") return "";
+		const trimmed = val.trim();
+		if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+			return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`.toUpperCase();
+		}
+		return /^#[0-9a-f]{6}$/i.test(trimmed) ? trimmed.toUpperCase() : "";
+	}
+
+	function isPresetMatchingScheme(presetColors, scheme) {
+		if (!presetColors || !scheme) return false;
+		const keys = ["primary", "primaryHover", "bg", "text", "cardBg"];
+		return keys.every(
+			(key) => normalizeHex(presetColors[key]) === normalizeHex(scheme[key]),
+		);
+	}
+
+	function syncActiveColorPresetUI() {
+		const content = document.getElementById("content");
+		if (!content) return;
+		const presetButtons = content.querySelectorAll(".color-preset[data-preset-name]");
+		if (!presetButtons.length) return;
+
+		const currentScheme = {
+			primary: content.querySelector('[name="primary"]')?.value,
+			primaryHover: content.querySelector('[name="primaryHover"]')?.value,
+			bg: content.querySelector('[name="bg"]')?.value,
+			text: content.querySelector('[name="text"]')?.value,
+			cardBg: content.querySelector('[name="cardBg"]')?.value,
+		};
+
+		const presets = getColorPresets();
+		presetButtons.forEach((el) => {
+			const preset = presets.find((p) => p.name === el.dataset.presetName);
+			const active = preset ? isPresetMatchingScheme(preset.colors, currentScheme) : false;
+			el.classList.toggle("active", active);
+			el.setAttribute("aria-pressed", String(active));
+		});
+	}
+
 	// ============ ИНИЦИАЛИЗАЦИЯ ============
 	async function init() {
 		await checkAuth();
@@ -111,6 +231,7 @@
 		document
 			.getElementById("content")
 			?.addEventListener("change", handleDelegatedChange);
+		document.getElementById("content")?.addEventListener("input", handleColorPickerInput);
 		document.getElementById("content")?.addEventListener("change", handleColorPickerInput);
 		document
 			.getElementById("content")
@@ -159,6 +280,7 @@
 		const picker = event.target.closest('.color-picker-input');
 		if (!picker) return;
 		setColorControl(picker.closest('[data-color-control]'), picker.value.toUpperCase());
+		syncActiveColorPresetUI();
 	}
 
 	function handleGradientOpacityInput(event) {
@@ -213,6 +335,7 @@
 			? `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`
 			: value;
 		setColorControl(control, expanded.toUpperCase());
+		syncActiveColorPresetUI();
 	}
 
 	function validateColorFields(type) {
@@ -489,21 +612,28 @@
 
       <div class="card">
         <h3 class="card-title">Цветовая схема</h3>
-        <div class="color-grid">
-          ${(s.colorPresets || [])
-				.map(
-					(preset) => `
-            <div class="color-preset ${cs.primary === preset.colors.primary ? "active" : ""}" 
-                 onclick="applyColorPreset('${preset.name}')">
-              <strong>${preset.name}</strong>
-              <div class="color-preview">
-                <div class="color-dot" style="background:${preset.colors.primary}"></div>
-                <div class="color-dot" style="background:${preset.colors.bg}"></div>
-                <div class="color-dot" style="background:${preset.colors.text}"></div>
-              </div>
-            </div>
-          `,
-				)
+        <p class="color-scheme-hint">Выберите одну из готовых палитр или настройте оттенки вручную ниже.</p>
+        <div class="color-grid" role="group" aria-label="Готовые цветовые схемы">
+          ${getColorPresets()
+				.map((preset) => {
+					const isActive = isPresetMatchingScheme(preset.colors, cs);
+					return `
+            <button type="button"
+                    class="color-preset ${isActive ? "active" : ""}"
+                    data-preset-name="${preset.name}"
+                    aria-pressed="${isActive}"
+                    onclick="applyColorPreset('${preset.name.replace(/'/g, "\\'")}')">
+              <span class="color-preset-name">${preset.name}</span>
+              <span class="color-preview" aria-hidden="true">
+                <span class="color-dot" style="background:${preset.colors.primary}" title="Основной: ${preset.colors.primary}"></span>
+                <span class="color-dot" style="background:${preset.colors.primaryHover}" title="Наведение: ${preset.colors.primaryHover}"></span>
+                <span class="color-dot" style="background:${preset.colors.bg}" title="Фон: ${preset.colors.bg}"></span>
+                <span class="color-dot" style="background:${preset.colors.cardBg}" title="Карточки: ${preset.colors.cardBg}"></span>
+                <span class="color-dot" style="background:${preset.colors.text}" title="Текст: ${preset.colors.text}"></span>
+              </span>
+            </button>
+          `;
+				})
 				.join("")}
         </div>
         <div class="form-row">
@@ -2223,6 +2353,7 @@
 						text: content.querySelector('[name="text"]')?.value,
 						cardBg: content.querySelector('[name="cardBg"]')?.value,
 					},
+					colorPresets: getColorPresets(),
 				};
 				break;
 
@@ -3687,7 +3818,7 @@
 	}
 
 	window.applyColorPreset = (name) => {
-		const preset = data.settings.colorPresets.find((p) => p.name === name);
+		const preset = getColorPresets().find((p) => p.name === name);
 		if (preset) {
 			const content = document.getElementById("content");
 			setColorControl(content.querySelector('[name="primary"]')?.closest('[data-color-control]'), preset.colors.primary);
@@ -3696,12 +3827,7 @@
 			setColorControl(content.querySelector('[name="text"]')?.closest('[data-color-control]'), preset.colors.text);
 			setColorControl(content.querySelector('[name="cardBg"]')?.closest('[data-color-control]'), preset.colors.cardBg);
 
-			document
-				.querySelectorAll(".color-preset")
-				.forEach((el) => el.classList.remove("active"));
-			document
-				.querySelector(`.color-preset[onclick*="${name}"]`)
-				?.classList.add("active");
+			syncActiveColorPresetUI();
 		}
 	};
 

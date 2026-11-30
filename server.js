@@ -33,10 +33,99 @@ function isBot(req) {
 const DATA_PATH = path.join(__dirname, config.paths.data, "database.json");
 const PUBLIC_ROOT = path.resolve(__dirname, config.paths.public);
 
+const DEFAULT_COLOR_PRESETS = [
+	{
+		name: "Карамельное пралине",
+		colors: {
+			primary: "#C86D44",
+			primaryHover: "#B05A34",
+			bg: "#FFF8F3",
+			text: "#2C1E18",
+			cardBg: "#FFFFFF",
+		},
+	},
+	{
+		name: "Малиновый велюр",
+		colors: {
+			primary: "#C93B63",
+			primaryHover: "#AD2E52",
+			bg: "#FDF6F8",
+			text: "#2B1922",
+			cardBg: "#FFFFFF",
+		},
+	},
+	{
+		name: "Фисташковый ганаш",
+		colors: {
+			primary: "#4A7C59",
+			primaryHover: "#3B6648",
+			bg: "#F4F8F4",
+			text: "#1E2B22",
+			cardBg: "#FFFFFF",
+		},
+	},
+	{
+		name: "Черничный мусс",
+		colors: {
+			primary: "#5B4B8A",
+			primaryHover: "#493B73",
+			bg: "#F6F5FA",
+			text: "#211D30",
+			cardBg: "#FFFFFF",
+		},
+	},
+	{
+		name: "Вишнёвый трюфель",
+		colors: {
+			primary: "#9E2A3B",
+			primaryHover: "#82202F",
+			bg: "#FAF5F2",
+			text: "#241718",
+			cardBg: "#FFFDFB",
+		},
+	},
+	{
+		name: "Медовый цитрус",
+		colors: {
+			primary: "#C97A1E",
+			primaryHover: "#AD6615",
+			bg: "#FFFBF2",
+			text: "#2B2114",
+			cardBg: "#FFFFFF",
+		},
+	},
+	{
+		name: "Морская соль и эспрессо",
+		colors: {
+			primary: "#2E6F73",
+			primaryHover: "#23585B",
+			bg: "#F4F7F7",
+			text: "#1C2526",
+			cardBg: "#FFFFFF",
+		},
+	},
+];
+
+function ensureColorPresets(db) {
+	if (!db.settings) db.settings = {};
+	const current = db.settings.colorPresets;
+	if (!Array.isArray(current) || current.length === 0) {
+		db.settings.colorPresets = DEFAULT_COLOR_PRESETS.map((p) => ({
+			name: p.name,
+			colors: { ...p.colors },
+		}));
+		return true;
+	}
+	return false;
+}
+
 // Читать базу данных
 function readDB() {
-	return JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
+	const db = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
+	ensureColorPresets(db);
+	return db;
 }
+
 
 // Сохранить базу данных
 function saveDB(data) {
@@ -180,7 +269,28 @@ function createUpdateHandler(key) {
 	};
 }
 
-app.put("/api/admin/settings", createUpdateHandler("settings"));
+app.put("/api/admin/settings", (req, res) => {
+	if (!checkAuth(req)) {
+		return res.status(401).json({ error: "Не авторизован" });
+	}
+	const db = readDB();
+	const preservedPresets =
+		Array.isArray(req.body?.colorPresets) && req.body.colorPresets.length > 0
+			? req.body.colorPresets
+			: db.settings?.colorPresets || DEFAULT_COLOR_PRESETS;
+	db.settings = {
+		...req.body,
+		colorPresets: preservedPresets,
+	};
+	saveDB(db);
+	renderIndex(db)
+		.then(() => {
+			res.json({ success: true, settings: db.settings });
+		})
+		.catch((err) => {
+			res.status(500).json({ error: err.message });
+		});
+});
 app.put("/api/admin/hero", createUpdateHandler("hero"));
 app.put("/api/admin/about", createUpdateHandler("about"));
 
@@ -358,9 +468,10 @@ app.put("/api/admin/color-preset", (req, res) => {
 	}
 	const db = readDB();
 	const { presetName, colors } = req.body;
+	const presets = db.settings?.colorPresets || DEFAULT_COLOR_PRESETS;
 
 	if (presetName) {
-		const preset = db.settings.colorPresets.find((p) => p.name === presetName);
+		const preset = presets.find((p) => p.name === presetName);
 		if (preset) {
 			db.settings.colorScheme = { ...preset.colors };
 		}
@@ -369,9 +480,13 @@ app.put("/api/admin/color-preset", (req, res) => {
 	}
 
 	saveDB(db);
-	renderIndex(db).then(() => {
-		res.json({ success: true, colorScheme: db.settings.colorScheme });
-	});
+	renderIndex(db)
+		.then(() => {
+			res.json({ success: true, colorScheme: db.settings.colorScheme });
+		})
+		.catch((err) => {
+			res.status(500).json({ error: err.message });
+		});
 });
 
 // ============ UPLOADS ============
@@ -1415,7 +1530,12 @@ app.listen(config.port, "0.0.0.0", () => {
 	console.log(`Admin panel: http://localhost:${config.port}/admin`);
 
 	// Initial render
-	const db = readDB();
+	const rawDb = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
+	const presetsAdded = ensureColorPresets(rawDb);
+	const db = rawDb;
+	if (presetsAdded) {
+		saveDB(db);
+	}
 
 	// Миграция данных для новых полей
 	if (db.catalog) {

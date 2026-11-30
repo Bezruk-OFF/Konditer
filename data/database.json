@@ -41,7 +41,79 @@
       "bg": "#fff8f5",
       "text": "#333333",
       "cardBg": "#ffffff"
-    }
+    },
+    "colorPresets": [
+      {
+        "name": "Карамельное пралине",
+        "colors": {
+          "primary": "#C86D44",
+          "primaryHover": "#B05A34",
+          "bg": "#FFF8F3",
+          "text": "#2C1E18",
+          "cardBg": "#FFFFFF"
+        }
+      },
+      {
+        "name": "Малиновый велюр",
+        "colors": {
+          "primary": "#C93B63",
+          "primaryHover": "#AD2E52",
+          "bg": "#FDF6F8",
+          "text": "#2B1922",
+          "cardBg": "#FFFFFF"
+        }
+      },
+      {
+        "name": "Фисташковый ганаш",
+        "colors": {
+          "primary": "#4A7C59",
+          "primaryHover": "#3B6648",
+          "bg": "#F4F8F4",
+          "text": "#1E2B22",
+          "cardBg": "#FFFFFF"
+        }
+      },
+      {
+        "name": "Черничный мусс",
+        "colors": {
+          "primary": "#5B4B8A",
+          "primaryHover": "#493B73",
+          "bg": "#F6F5FA",
+          "text": "#211D30",
+          "cardBg": "#FFFFFF"
+        }
+      },
+      {
+        "name": "Вишнёвый трюфель",
+        "colors": {
+          "primary": "#9E2A3B",
+          "primaryHover": "#82202F",
+          "bg": "#FAF5F2",
+          "text": "#241718",
+          "cardBg": "#FFFDFB"
+        }
+      },
+      {
+        "name": "Медовый цитрус",
+        "colors": {
+          "primary": "#C97A1E",
+          "primaryHover": "#AD6615",
+          "bg": "#FFFBF2",
+          "text": "#2B2114",
+          "cardBg": "#FFFFFF"
+        }
+      },
+      {
+        "name": "Морская соль и эспрессо",
+        "colors": {
+          "primary": "#2E6F73",
+          "primaryHover": "#23585B",
+          "bg": "#F4F7F7",
+          "text": "#1C2526",
+          "cardBg": "#FFFFFF"
+        }
+      }
+    ]
   },
   "hero": {
     "title": "Десерты на заказ",
