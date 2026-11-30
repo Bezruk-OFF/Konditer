@@ -55,9 +55,12 @@
 			el.textContent = currentYear;
 			el.dataset.year = currentYear;
 			// Обновляем data-copyright-template на контейнере, если он есть
+			// (поддерживаем и плейсхолдер {year}, и уже подставленный 4-значный год)
 			const container = el.closest("[data-copyright-template]");
 			if (container) {
-				container.dataset.copyrightTemplate = container.dataset.copyrightTemplate.replace(/\b(19|20)\d{2}\b/, currentYear);
+				container.dataset.copyrightTemplate = container.dataset.copyrightTemplate
+					.replace(/\{year\}/, currentYear)
+					.replace(/\b(19|20)\d{2}\b/, currentYear);
 			}
 		});
 	}

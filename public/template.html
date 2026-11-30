@@ -494,18 +494,34 @@
       
       <div class="footer-bottom">
         <%
-          // Копирайт: если в строке есть 4-значный год — выводим актуальный год сервера,
-          // оборачивая его в span для клиентской актуализации. Если года нет — выводим как есть.
+          // Копирайт всегда содержит актуальный год сервера.
+          // Если в строке есть 4-значный год — заменяем его на текущий,
+          // если года нет — добавляем его в конец строки (например "© Кондитер" -> "© Кондитер, 2026").
+          // Год оборачивается в span для клиентской актуализации.
+          const currentYear = new Date().getFullYear();
           const copyrightRaw = settings.copyright || '';
           const copyrightYearRegex = /\b(19|20)\d{2}\b/;
           const copyrightYearMatch = copyrightRaw.match(copyrightYearRegex);
+          let copyrightPrefix;
+          let copyrightSuffix;
+          let copyrightTemplate;
+          if (copyrightYearMatch) {
+            copyrightPrefix = copyrightRaw.slice(0, copyrightYearMatch.index);
+            copyrightSuffix = copyrightRaw.slice(copyrightYearMatch.index + copyrightYearMatch[0].length);
+            copyrightTemplate = copyrightRaw.replace(copyrightYearRegex, '{year}');
+          } else {
+            // Года нет — добавляем его в конец через запятую (убираем возможные хвостовые запятые/пробелы)
+            copyrightPrefix = copyrightRaw ? copyrightRaw.replace(/[,\s]+$/, '') + ', ' : '';
+            copyrightSuffix = '';
+            copyrightTemplate = copyrightPrefix + '{year}';
+          }
           const escapeCopy = (s) => String(s)
             .replace(/&/g, '&')
             .replace(/</g, '<')
             .replace(/>/g, '>')
             .replace(/"/g, '"');
         %>
-        <p class="footer-copyright"<% if (copyrightYearMatch) { %> data-copyright-template="<%= escapeCopy(copyrightRaw.replace(copyrightYearRegex, '{year}')) %>"<% } %>><% if (copyrightYearMatch) { %><%- escapeCopy(copyrightRaw.slice(0, copyrightYearMatch.index)) %><span class="copyright-year" data-year="<%= new Date().getFullYear() %>"><%= new Date().getFullYear() %></span><%- escapeCopy(copyrightRaw.slice(copyrightYearMatch.index + copyrightYearMatch[0].length)) %><% } else { %><%= copyrightRaw %><% } %></p>
+        <p class="footer-copyright" data-copyright-template="<%= escapeCopy(copyrightTemplate) %>"><%- escapeCopy(copyrightPrefix) %><span class="copyright-year" data-year="<%= currentYear %>"><%= currentYear %></span><%- escapeCopy(copyrightSuffix) %></p>
       </div>
     </div>
   </footer>
