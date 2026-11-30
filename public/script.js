@@ -589,13 +589,15 @@
 						</div>
 						${thumbnailsHtml ? `<div class="modal-thumbnails">${thumbnailsHtml}</div>` : ""}
 					</div>
-					<h2>${dessert.name}</h2>
-					<div class="modal-price">${priceHtml}</div>
-					${dessert.priceNote ? `<div class="price-note">${dessert.priceNote}</div>` : ""}
-					<div class="modal-description">${dessert.fullDescription || dessert.shortDescription || dessert.description || ""}</div>
-					<button type="button" class="btn btn-primary btn-order" data-action="order">
-						${siteData.settings.orderButtonText || "Заказать"}
-					</button>
+					<div class="modal-info">
+						<h2>${dessert.name}</h2>
+						<div class="modal-price">${priceHtml}</div>
+						${dessert.priceNote ? `<div class="price-note">${dessert.priceNote}</div>` : ""}
+						<div class="modal-description">${dessert.fullDescription || dessert.shortDescription || dessert.description || ""}</div>
+						<button type="button" class="btn btn-primary btn-order" data-action="order">
+							${siteData.settings.orderButtonText || "Заказать"}
+						</button>
+					</div>
 				</div>
 			`;
 

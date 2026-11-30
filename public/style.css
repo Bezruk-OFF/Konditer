@@ -1933,6 +1933,97 @@ ol {
 	margin-top: auto;
 }
 
+.modal-info {
+	display: contents;
+}
+
+/* Раскладка модалки десерта на десктопе (формат 4:3, две колонки) */
+@media (min-width: 769px) {
+	#dessert-modal .modal-content {
+		aspect-ratio: 4 / 3;
+		width: min(920px, calc(100vw - 40px), calc(90vh * 4 / 3));
+		max-width: none;
+		max-height: 90vh;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+	}
+
+	#dessert-modal .modal-body {
+		flex: 1;
+		min-height: 0;
+		padding: 28px;
+		display: flex;
+	}
+
+	#dessert-modal .modal-dessert {
+		flex: 1;
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: minmax(0, 1fr);
+		gap: 28px;
+		align-items: stretch;
+	}
+
+	#dessert-modal .modal-gallery {
+		container-type: size;
+		height: 100%;
+		min-height: 0;
+		margin-bottom: 0;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+
+	#dessert-modal .modal-main-image {
+		flex: 0 0 auto;
+		width: min(100cqw, calc((100cqh - 82px) * 3 / 4));
+		aspect-ratio: 3 / 4;
+		margin-bottom: 0;
+	}
+
+	#dessert-modal .modal-main-image:only-child {
+		width: min(100cqw, calc(100cqh * 3 / 4));
+	}
+
+	#dessert-modal .modal-thumbnails {
+		flex: 0 0 auto;
+		width: min(100cqw, calc((100cqh - 82px) * 3 / 4));
+		margin-top: 10px;
+	}
+
+	#dessert-modal .modal-info {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+		height: 100%;
+	}
+
+	#dessert-modal .modal-dessert h2 {
+		padding-right: 44px;
+	}
+
+	#dessert-modal .modal-description {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		padding-right: 6px;
+	}
+
+	#dessert-modal .modal-dessert .btn-order {
+		flex-shrink: 0;
+		margin-top: auto;
+	}
+}
+
 /* Адаптивность модалки */
 @media (max-width: 768px) {
 	.modal-dessert {
