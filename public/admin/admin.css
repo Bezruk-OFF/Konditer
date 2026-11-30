@@ -701,12 +701,11 @@ body {
 }
 
 .dessert-item.dessert-unavailable .dessert-item-name {
-	text-decoration: line-through;
 	color: var(--text-secondary);
 }
 
-.dessert-item.dessert-unavailable .dessert-item-name .badge-status {
-	text-decoration: none;
+.dessert-item.dessert-unavailable .dessert-name-text {
+	text-decoration: line-through;
 }
 
 .dessert-item.dessert-archived {

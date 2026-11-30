@@ -646,7 +646,7 @@
 	                    </div>
 	                   <div class="dessert-item-info">
 	                     <div class="dessert-item-name">
-	                       ${d.name}
+	                       <span class="dessert-name-text">${d.name}</span>
 	                       ${dessertStatusBadge(d)}
 	                     </div>
 	                     <div class="dessert-item-price">${d.price} ${d.unit || "₽"}</div>
