@@ -630,7 +630,7 @@
 							.sort((a, b) => (a.order || 0) - (b.order || 0))
 							.map(
 								(d) => `
-                   <div class="dessert-item ${!d.isAvailable ? "dessert-unavailable" : ""}" data-dessert-id="${d.id}">
+                   <div class="dessert-item ${dessertListItemClass(d)}" data-dessert-id="${d.id}">
                      <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px;align-self:center">☰</span>
                      <div class="dessert-img-wrapper">
                        ${d.image ? `<img src="${d.image}" alt="${d.name}">` : '<div class="dessert-no-image"><svg viewBox="0 0 24 24" width="32" height="32"><path fill="#999" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>'}
@@ -638,11 +638,12 @@
                     <div class="dessert-item-info">
                       <div class="dessert-item-name">
                         ${d.name}
-                        ${!d.isAvailable ? '<span class="badge-unavailable">Недоступен</span>' : ""}
+                        ${dessertStatusBadge(d)}
                       </div>
                       <div class="dessert-item-price">${d.price} ${d.unit || "₽"}</div>
                     </div>
                     <div class="list-item-actions">
+                      ${dessertStorefrontLink(d)}
                       <button type="button" class="btn btn-sm btn-secondary" data-action="editDessert" data-id="${d.id}" data-cat="${cat.id}">✏️</button>
                       <button type="button" class="btn btn-sm btn-danger" data-action="deleteDessert" data-id="${d.id}">🗑️</button>
                     </div>
@@ -2260,6 +2261,39 @@
 		return null;
 	}
 
+	// ============ СТАТУС ДЕСЕРТА НА ВИТРИНЕ ============
+	// Единое правило: десерт виден на витрине и по прямому URL, если
+	// он не в архиве и доступен. Совпадает с сервером (server.js) и шаблоном.
+	function isDessertPublished(dessert) {
+		return !!dessert && !dessert.isArchived && dessert.isAvailable !== false;
+	}
+
+	// Человекочитаемый статус: Опубликован / Скрыт / В архиве
+	function dessertStatus(dessert) {
+		if (dessert?.isArchived) return { key: "archived", label: "В архиве" };
+		if (dessert?.isAvailable === false) return { key: "hidden", label: "Скрыт" };
+		return { key: "published", label: "Опубликован" };
+	}
+
+	function dessertStatusBadge(dessert) {
+		const { key, label } = dessertStatus(dessert);
+		return `<span class="badge-status badge-status--${key}">${label}</span>`;
+	}
+
+	// Затемнение и зачёркивание карточки для неопубликованных
+	function dessertListItemClass(dessert) {
+		const { key } = dessertStatus(dessert);
+		if (key === "archived") return "dessert-archived";
+		return key === "hidden" ? "dessert-unavailable" : "";
+	}
+
+	// Ссылка на витрину только для опубликованных десертов
+	function dessertStorefrontLink(dessert) {
+		if (!isDessertPublished(dessert) || !dessert.slug) return "";
+		const url = `/catalog/${encodeURIComponent(dessert.slug)}`;
+		return `<a href="${url}" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" title="Открыть на витрине">🔗</a>`;
+	}
+
 	// Глобальное состояние для текущего редактируемого десерта
 	let currentDessertPhotos = [];
 	let originalDessert = null; // Ссылка на оригинальный десерт для сохранения order и других полей
@@ -2389,9 +2423,18 @@
               <label>Доступен</label>
               <div class="toggle-group">
                 <label class="toggle">
-                  <input type="checkbox" name="isAvailable" ${dessert?.isAvailable !== false ? "checked" : ""}>
+                  <input type="checkbox" name="isAvailable" id="dessert-is-available" ${dessert?.isAvailable !== false ? "checked" : ""}>
                   <span class="toggle-slider"></span>
                 </label>
+              </div>
+              <p class="hint-text">Выключите, чтобы скрыть карточку с витрины и по прямой ссылке.</p>
+            </div>
+            <div class="form-group">
+              <label>Статус на витрине</label>
+              <div class="dessert-status-row">
+                <span id="dessert-status-badge">${isEdit ? dessertStatusBadge(dessert) : '<span class="badge-status badge-status--published">Опубликован</span>'}</span>
+                <button type="button" class="btn btn-sm btn-secondary" id="dessert-preview-btn" ${isEdit && !isDessertPublished(dessert) ? "" : "hidden"}>👁️ Предпросмотр</button>
+                <a href="#" target="_blank" rel="noopener" class="btn btn-sm btn-secondary" id="dessert-storefront-link" ${isEdit && isDessertPublished(dessert) ? "" : "hidden"}>🔗 Открыть на витрине</a>
               </div>
             </div>
 			<div class="form-group">
@@ -2430,6 +2473,48 @@
     `;
 
 		document.body.insertAdjacentHTML("beforeend", html);
+
+		// Живое обновление статуса и кнопок прямо в форме (без сохранения)
+		const availableToggle = document.getElementById("dessert-is-available");
+		const statusBadge = document.getElementById("dessert-status-badge");
+		const previewBtn = document.getElementById("dessert-preview-btn");
+		const storefrontLink = document.getElementById("dessert-storefront-link");
+
+		function refreshStatusUi() {
+			const draft = {
+				isAvailable: !!availableToggle?.checked,
+				isArchived: !!originalDessert?.isArchived,
+				slug: slugify(document.querySelector('#dessert-form [name="name"]')?.value || ""),
+			};
+			const published = isDessertPublished(draft);
+			if (statusBadge) statusBadge.innerHTML = dessertStatusBadge(draft);
+			if (previewBtn) previewBtn.hidden = published;
+			if (storefrontLink) {
+				storefrontLink.hidden = !published;
+				if (published && draft.slug) {
+					storefrontLink.href = `/catalog/${encodeURIComponent(draft.slug)}`;
+				}
+			}
+		}
+
+		availableToggle?.addEventListener("change", refreshStatusUi);
+		document
+			.querySelector('#dessert-form [name="name"]')
+			?.addEventListener("input", refreshStatusUi);
+		refreshStatusUi();
+
+		// Локальный предпросмотр карточки: используем значения формы, ничего не публикуя
+		previewBtn?.addEventListener("click", () => {
+			const draft = {
+				name: document.querySelector('#dessert-form [name="name"]')?.value || "",
+				shortDescription: document.querySelector('#dessert-form [name="shortDescription"]')?.value || "",
+				price: document.querySelector('#dessert-form [name="price"]')?.value || "",
+				oldPrice: document.querySelector('#dessert-form [name="oldPrice"]')?.value || "",
+				unit: document.querySelector('#dessert-form [name="unit"]')?.value || "",
+				image: getCurrentPhotos()[0] || "",
+			};
+			showDessertPreview(draft);
+		});
 
 		// Множественная загрузка фотографий
 		document
@@ -2521,7 +2606,54 @@
 
 				await saveAndRender();
 				closeModal();
+				const saved = findDessert(id);
+				if (saved) {
+					const { key, label } = dessertStatus(saved);
+					if (key === "published") {
+						showToast(`Сохранено и опубликовано: «${saved.name}»`, "success");
+					} else {
+						showToast(`Сохранено (${label}): «${saved.name}»`, "success");
+					}
+				} else {
+					showToast("Сохранено!", "success");
+				}
 			});
+	}
+
+	// Локальный предпросмотр карточки десерта в стиле витрины.
+	// Показывает черновик из формы, не сохраняя его в базу.
+	function showDessertPreview(draft) {
+		document.getElementById("dessert-preview-modal")?.remove();
+		const price = draft.price ? `${draft.price}${draft.unit ? " " + draft.unit : ""}` : "";
+		const oldPrice = draft.oldPrice ? `<span class="preview-old-price">${draft.oldPrice}</span> ` : "";
+		const html = `
+				  <div class="modal-overlay active" id="dessert-preview-modal">
+				    <div class="modal-content dessert-preview-content">
+				      <div class="modal-header">
+				        <h3 class="modal-title">👁️ Предпросмотр карточки</h3>
+				        <button class="modal-close" id="dessert-preview-close">×</button>
+				      </div>
+				      <p class="hint-text">Так карточка будет выглядеть на витрине. Публикация не выполняется.</p>
+				      <article class="dessert-card dessert-preview-card">
+				        ${draft.image ? `<div class="preview-image"><img src="${draft.image}" alt="${draft.name}"></div>` : ""}
+				        <div class="preview-info">
+				          <h3>${draft.name || "Без названия"}</h3>
+				          ${draft.shortDescription ? `<p class="preview-desc">${draft.shortDescription}</p>` : ""}
+				          <div class="preview-price">${oldPrice}<span class="preview-current-price">${price}</span></div>
+				          <button type="button" class="btn btn-primary btn-sm" disabled>Заказать</button>
+				        </div>
+				      </article>
+				    </div>
+				  </div>
+				`;
+		document.body.insertAdjacentHTML("beforeend", html);
+		const modal = document.getElementById("dessert-preview-modal");
+		modal?.querySelector("#dessert-preview-close")?.addEventListener("click", () =>
+			modal.remove(),
+		);
+		modal?.addEventListener("click", (e) => {
+			if (e.target === modal) modal.remove();
+		});
 	}
 
 	function renderDessertPhotos(photos) {
