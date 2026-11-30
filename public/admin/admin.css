@@ -714,6 +714,20 @@ body {
 	color: var(--text-secondary);
 }
 
+/* Сворачивание десертов в админке: по умолчанию показываем первые 3 */
+.desserts-list.has-collapsed .dessert-item.dessert-collapsed {
+	display: none;
+}
+
+.desserts-list.expanded .dessert-item.dessert-collapsed {
+	display: flex;
+}
+
+.btn-toggle-desserts {
+	width: 100%;
+	margin-top: 10px;
+}
+
 .dessert-item img {
 	width: 60px;
 	height: 60px;

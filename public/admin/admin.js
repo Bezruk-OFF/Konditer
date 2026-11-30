@@ -599,68 +599,78 @@
 	function renderCatalog() {
 		const catalog = data?.catalog || [];
 		const catalogTitle = data?.catalogTitle || "Каталог";
+		const MAX_VISIBLE_DESSERTS = 3;
 
 		return `
-      <div class="card">
-        <h3 class="card-title">Настройки раздела</h3>
-        <div class="form-group form-group-full">
-          <label>Заголовок</label>
-          <input type="text" name="catalogTitle" value="${catalogTitle}" class="input">
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" data-action="saveCatalogTitle" style="margin-bottom:20px">💾 Сохранить заголовок</button>
-        <hr style="margin:15px 0;border:none;border-top:1px solid var(--border)">
-        <h3 class="card-title">Категории и десерты</h3>
-        <div id="catalog-list">
-          ${catalog
+	     <div class="card">
+	       <h3 class="card-title">Настройки раздела</h3>
+	       <div class="form-group form-group-full">
+	         <label>Заголовок</label>
+	         <input type="text" name="catalogTitle" value="${catalogTitle}" class="input">
+	       </div>
+	       <button type="button" class="btn btn-primary btn-sm" data-action="saveCatalogTitle" style="margin-bottom:20px">💾 Сохранить заголовок</button>
+	       <hr style="margin:15px 0;border:none;border-top:1px solid var(--border)">
+	       <h3 class="card-title">Категории и десерты</h3>
+	       <button type="button" class="btn btn-primary" style="margin-bottom:15px" data-action="addCategory">+ Добавить категорию</button>
+	       <div id="catalog-list">
+	         ${catalog
 				.map(
-					(cat) => `
-            <div class="catalog-category ${!cat.isVisible ? "category-hidden" : ""}" data-category-id="${cat.id}">
-              <div class="category-header">
-                <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px">☰</span>
-                <input type="text" name="catName_${cat.id}" value="${cat.name}" class="input" style="flex:1;margin-right:10px" placeholder="Название категории">
-                <label class="toggle" style="margin:0 8px" title="Показывать на сайте">
-                  <input type="checkbox" name="catVisible_${cat.id}" ${cat.isVisible !== false ? "checked" : ""} onchange="saveCategoryVisibility('${cat.id}')">
-                  <span class="toggle-slider"></span>
-                </label>
-                <button type="button" class="btn btn-sm btn-secondary" data-action="saveCategoryName" data-id="${cat.id}" title="Сохранить название">💾</button>
-                <button type="button" class="btn btn-sm btn-danger" data-action="deleteCategory" data-id="${cat.id}" title="Удалить категорию">🗑️</button>
-              </div>
-              <div class="desserts-list" data-category-id="${cat.id}">
-                ${(cat.desserts || [])
-							.sort((a, b) => (a.order || 0) - (b.order || 0))
-							.map(
-								(d) => `
-                   <div class="dessert-item ${dessertListItemClass(d)}" data-dessert-id="${d.id}">
-                     <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px;align-self:center">☰</span>
-                     <div class="dessert-img-wrapper">
-                       ${d.image ? `<img src="${d.image}" alt="${d.name}">` : '<div class="dessert-no-image"><svg viewBox="0 0 24 24" width="32" height="32"><path fill="#999" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>'}
-                     </div>
-                    <div class="dessert-item-info">
-                      <div class="dessert-item-name">
-                        ${d.name}
-                        ${dessertStatusBadge(d)}
-                      </div>
-                      <div class="dessert-item-price">${d.price} ${d.unit || "₽"}</div>
-                    </div>
-                    <div class="list-item-actions">
-                      ${dessertStorefrontLink(d)}
-                      <button type="button" class="btn btn-sm btn-secondary" data-action="editDessert" data-id="${d.id}" data-cat="${cat.id}">✏️</button>
-                      <button type="button" class="btn btn-sm btn-danger" data-action="deleteDessert" data-id="${d.id}">🗑️</button>
-                    </div>
-                  </div>
-                `,
-							)
-							.join("")}
-              </div>
-              <button type="button" class="btn btn-sm btn-primary" style="margin-top:10px" data-action="addDessert" data-cat="${cat.id}">+ Добавить десерт</button>
-            </div>
-          `,
-				)
+					(cat) => {
+						const sortedDesserts = (cat.desserts || []).sort((a, b) => (a.order || 0) - (b.order || 0));
+						const totalDesserts = sortedDesserts.length;
+						const hasMore = totalDesserts > MAX_VISIBLE_DESSERTS;
+						return `
+	           <div class="catalog-category ${!cat.isVisible ? "category-hidden" : ""}" data-category-id="${cat.id}">
+	             <div class="category-header">
+	               <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px">☰</span>
+	               <div class="form-group" style="flex:1;margin:0">
+	                 <label for="catName_${cat.id}" style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:4px">Название категории</label>
+	                 <input type="text" id="catName_${cat.id}" name="catName_${cat.id}" value="${cat.name}" class="input" style="width:100%" placeholder="Название категории">
+	               </div>
+	               <label class="toggle" style="margin:0 8px" title="Показывать на сайте">
+	                 <input type="checkbox" name="catVisible_${cat.id}" ${cat.isVisible !== false ? "checked" : ""} onchange="saveCategoryVisibility('${cat.id}')">
+	                 <span class="toggle-slider"></span>
+	               </label>
+	               <button type="button" class="btn btn-sm btn-secondary" data-action="saveCategoryName" data-id="${cat.id}" title="Сохранить название">💾</button>
+	               <button type="button" class="btn btn-sm btn-danger" data-action="deleteCategory" data-id="${cat.id}" title="Удалить категорию">🗑️</button>
+	             </div>
+	             <button type="button" class="btn btn-sm btn-primary" style="margin-bottom:10px" data-action="addDessert" data-cat="${cat.id}">+ Добавить десерт</button>
+	             <div class="desserts-list ${hasMore ? "has-collapsed" : ""}" data-category-id="${cat.id}">
+	               ${sortedDesserts
+								.map(
+									(d, idx) => `
+	                  <div class="dessert-item ${dessertListItemClass(d)} ${hasMore && idx >= MAX_VISIBLE_DESSERTS ? "dessert-collapsed" : ""}" data-dessert-id="${d.id}">
+	                    <span class="drag-handle" style="cursor:grab;margin-right:10px;color:#999;font-size:18px;align-self:center">☰</span>
+	                    <div class="dessert-img-wrapper">
+	                      ${d.image ? `<img src="${d.image}" alt="${d.name}">` : '<div class="dessert-no-image"><svg viewBox="0 0 24 24" width="32" height="32"><path fill="#999" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>'}
+	                    </div>
+	                   <div class="dessert-item-info">
+	                     <div class="dessert-item-name">
+	                       ${d.name}
+	                       ${dessertStatusBadge(d)}
+	                     </div>
+	                     <div class="dessert-item-price">${d.price} ${d.unit || "₽"}</div>
+	                   </div>
+	                   <div class="list-item-actions">
+	                     ${dessertStorefrontLink(d)}
+	                     <button type="button" class="btn btn-sm btn-secondary" data-action="editDessert" data-id="${d.id}" data-cat="${cat.id}">✏️</button>
+	                     <button type="button" class="btn btn-sm btn-danger" data-action="deleteDessert" data-id="${d.id}">🗑️</button>
+	                   </div>
+	                 </div>
+	               `,
+								)
+								.join("")}
+	             </div>
+	             ${hasMore
+								? `<button type="button" class="btn btn-sm btn-secondary btn-toggle-desserts" data-action="toggleDesserts" data-cat="${cat.id}" style="margin-top:10px">Показать все десерты (${totalDesserts})</button>`
+								: ""}
+	           </div>
+	         `;
+					})
 				.join("")}
-        </div>
-        <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addCategory">+ Добавить категорию</button>
-      </div>
-    `;
+	       </div>
+	     </div>
+	   `;
 	}
 
 	// ============ PROMO ============
@@ -754,6 +764,7 @@
         <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
         <h3 class="card-title">Категории</h3>
         <p class="hint-text">💡 Перетащите категории для изменения порядка</p>
+        <button type="button" class="btn btn-primary" style="margin-bottom:15px" data-action="addPortfolioCategory">+ Добавить категорию</button>
         <div id="portfolio-list" class="sortable-list portfolio-sortable">
           ${categories
 				.map(
@@ -802,8 +813,6 @@
           `,
 				)
 				.join("")}
-        </div>
-        <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addPortfolioCategory">+ Добавить категорию</button>
       </div>
     `;
 	}
@@ -992,6 +1001,7 @@
         <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
         <h3 class="card-title">Вопросы и ответы</h3>
         <p class="hint-text">💡 Перетащите вопросы для изменения порядка</p>
+        <button type="button" class="btn btn-primary" style="margin-bottom:15px" data-action="addFAQ">+ Добавить вопрос</button>
         <div id="faq-list" class="sortable-list faq-sortable">
           ${faq
 				.map(
@@ -1014,8 +1024,6 @@
           `,
 				)
 				.join("")}
-        </div>
-        <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addFAQ">+ Добавить вопрос</button>
       </div>
     `;
 	}
@@ -1047,7 +1055,8 @@
         <h3 class="card-title">Список отзывов</h3>
         <p class="hint-text">💡 Перетащите отзывы для изменения порядка</p>
         <p class="hint-text">📌 В отзыве можно указать текст или загрузить скриншот.</p>
-			<div id="reviews-list" class="sortable-list">
+        <button type="button" class="btn btn-primary" style="margin-bottom:15px" data-action="addReview">+ Добавить отзыв</button>
+   <div id="reviews-list" class="sortable-list">
 			  ${reviews
 				.map(
 					(item, i) => `
@@ -1069,8 +1078,6 @@
           `,
 				)
 				.join("")}
-        </div>
-        <button type="button" class="btn btn-primary" style="margin-top:20px" data-action="addReview">+ Добавить отзыв</button>
       </div>
     `;
 	}
@@ -1714,6 +1721,9 @@
 			case "addDessert":
 				showDessertModal(null, e.target.dataset.cat);
 				break;
+			case "toggleDesserts":
+				toggleDesserts(e.target.dataset.cat);
+				break;
 			case "editDessert": {
 				const dessert = findDessert(e.target.dataset.id);
 				if (dessert) showDessertModal(dessert, e.target.dataset.cat);
@@ -2181,6 +2191,24 @@
 		data.catalog.push(newCat);
 		await saveAndRender();
 	}
+
+	window.toggleDesserts = (catId) => {
+		const list = document.querySelector(`.desserts-list[data-category-id="${catId}"]`);
+		const btn = document.querySelector(`.btn-toggle-desserts[data-cat="${catId}"]`);
+		if (!list || !btn) return;
+
+		const isExpanded = list.classList.contains("expanded");
+		const items = list.querySelectorAll(".dessert-item");
+		items.forEach((item, idx) => {
+			if (idx >= 3) {
+				item.classList.toggle("dessert-collapsed", !isExpanded);
+			}
+		});
+		list.classList.toggle("expanded");
+		btn.textContent = isExpanded
+			? `Показать все десерты (${items.length})`
+			: "Свернуть";
+	};
 
 	async function saveCategoryName(id) {
 		const input = document.querySelector(`[name="catName_${id}"]`);
