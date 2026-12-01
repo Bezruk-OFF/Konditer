@@ -43,8 +43,6 @@ backups/**
 public/img/uploads/**
 !public/img/uploads/**/
 !public/img/uploads/**/.gitkeep
-# Снимок JSON перед переносом медиа «Промо»
-data/*.pre-promo-migration.bak
 
 # Локальный инструментарий skills (не часть проекта)
 .zcode/
