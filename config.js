@@ -1,5 +1,5 @@
 module.exports = {
-  port: 3002,
+  port: 3000,
   adminPassword: 'admin123',
   paths: {
     data: './data',

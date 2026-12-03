@@ -14,7 +14,7 @@ npm install
 
 ```javascript
 module.exports = {
-  port: 3002,                    // Порт сервера
+  port: 3000,                    // Порт сервера
   adminPassword: 'admin123',     // Пароль для админки (смените!)
   paths: {
     data: './data',
@@ -37,8 +37,8 @@ npm start
 ```
 
 После запуска:
-- **Сайт:** http://localhost:3002
-- **Админка:** http://localhost:3002/admin (пароль: admin123)
+- **Сайт:** http://localhost:3000
+- **Админка:** http://localhost:3000/admin (пароль: admin123)
 
 ## 📱 Возможности
 
@@ -89,7 +89,7 @@ server {
     server_name your-domain.com;
 
     location / {
-        proxy_pass http://127.0.0.1:3002;
+        proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';

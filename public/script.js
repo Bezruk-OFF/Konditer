@@ -14,17 +14,16 @@
 
 			// Инициализация компонентов
 			initCatalogTabs();
-		initCatalogSearch();
+			initCatalogSearch();
 			initPromoCarousel();
 			initReviewsCarousel();
 			initFAQ();
 			initLightbox();
 			initModal();
 			initScrollTop();
-			initContactTracking();
+			initOrderTracking();
 			initContactPopover();
 			initMobileMenu();
-			initStatsTracking();
 			initPortfolio();
 			initPromoGallery();
 			initAnalytics();
@@ -37,8 +36,6 @@
 			// Роутер — после рендера и загрузки данных (deep link: /catalog/<slug>)
 			initRouting();
 
-			// Качество визита (с задержкой для отсеивания ботов)
-			setTimeout(sendQualityVisit, 3000);
 		} catch (err) {
 			console.error("Init error:", err);
 		}
@@ -116,8 +113,6 @@
 				section.dataset.category === categoryId ? "grid" : "none";
 		});
 
-		// Отправляем статистику просмотра каталога
-		sendStats("/api/stats/catalog-view");
 	}
 
 	// ============ ПОИСК ПО КАТАЛОГУ ============
@@ -325,7 +320,6 @@
 		if (nextBtn) {
 			nextBtn.addEventListener("click", () => {
 				scrollOneCard(1);
-				sendStats("/api/stats/reviews/view");
 			});
 		}
 	}
@@ -354,9 +348,7 @@
 						answer.style.maxHeight = answer.scrollHeight + "px";
 					}
 
-					// Отправляем статистику
 					const faqId = question.dataset.id;
-					sendStats("/api/stats/faq-click", { questionId: faqId });
 					track("faq_open", { id: faqId, label: question.textContent.trim().slice(0, 200) });
 				}
 			});
@@ -1014,7 +1006,6 @@
 
 			if (!modalWasOpen || modalApi.currentId() !== found.dessert.id) {
 				track("catalog_view", {}, "catalog_view");
-				sendStats(`/api/stats/dessert/${found.dessert.id}/view`);
 				track("dessert_open", { id: found.dessert.id, label: found.dessert.name });
 				modalApi?.open(found.dessert);
 			}
@@ -1093,73 +1084,13 @@
 		if (!handleLegacyHash()) applyRoute();
 	}
 
-	// ============ ТРЕКИНГ КЛИКОВ ПО СВЯЗИ ============
-	function initContactTracking() {
-		// WhatsApp
-		document.querySelectorAll('[data-stats*="whatsapp"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				sendStats("/api/stats/click", { type: "chat", target: "whatsapp" });
-			});
-		});
-
-		// Telegram
-		document.querySelectorAll('[data-stats*="telegram"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				sendStats("/api/stats/click", { type: "chat", target: "telegram" });
-			});
-		});
-
-		// VK
-		document.querySelectorAll('[data-stats*="vk"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				sendStats("/api/stats/click", { type: "chat", target: "vk" });
-			});
-		});
-
-		// Instagram
-		document.querySelectorAll('[data-stats*="instagram"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				sendStats("/api/stats/click", { type: "chat", target: "instagram" });
-			});
-		});
-
-		// OK
-		document.querySelectorAll('[data-stats*="ok"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				sendStats("/api/stats/click", { type: "chat", target: "ok" });
-			});
-		});
-
-		// MAX
-		document.querySelectorAll('[data-stats*="max"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				sendStats("/api/stats/click", { type: "chat", target: "max" });
-			});
-		});
-
-		// Телефон
-		document.querySelectorAll('[data-stats*="phone"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				const target = btn.dataset.stats.includes("footer")
-					? "footer"
-					: "popover";
-				sendStats("/api/stats/click", { type: "phone", target });
-			});
-		});
-
-		// Промо
-		document.querySelectorAll('[data-stats="promo-click"]').forEach((btn) => {
-			btn.addEventListener("click", () => {
-				sendStats("/api/stats/promo-click");
-			});
-		});
-
-		// Заказ (клик по кнопке)
+	// ============ ТРЕКИНГ КЛИКА «ЗАКАЗАТЬ» ============
+	// Заказ (клик по кнопке) отправляется в журнал событий (analytics.json)
+	function initOrderTracking() {
 		document.querySelectorAll('[data-action="order"]').forEach((btn) => {
 			btn.addEventListener("click", () => {
 				const card = btn.closest(".dessert-card");
 				track("order_click", { id: card?.dataset.id, label: btn.dataset.name });
-				sendStats("/api/stats/order-click");
 			});
 		});
 	}
@@ -1185,7 +1116,6 @@
 			currentOrderContext = null;
 			renderOrderContextInPopover();
 			contactPopover.classList.toggle("active");
-			sendStats("/api/stats/click", { type: "phone", target: "popover" });
 		});
 
 		// Копирование данных заказа
@@ -1244,30 +1174,7 @@
 		});
 	}
 
-	// ============ ТРЕКИНГ СТАТИСТИКИ ============
-	function initStatsTracking() {
-		// Отправка событий scroll (для аналитики глубины просмотра)
-		let scrollDepth = 0;
-		window.addEventListener(
-			"scroll",
-			throttle(() => {
-				const newDepth = Math.floor(
-					window.scrollY / (document.body.offsetHeight / 4),
-				);
-				if (newDepth > scrollDepth) {
-					scrollDepth = newDepth;
-				}
-			}, 1000),
-		);
-	}
-
-	function sendQualityVisit() {
-		sendStats("/api/stats/quality-visit", {
-			referer: document.referrer || "direct",
-		});
-	}
-
-	// ============ АНАЛИТИКА (отдельно от старой статистики) ============
+	// ============ АНАЛИТИКА ============
 	const AN_URL = "/api/analytics/events";
 	const AN_VISIT_KEY = "an_visit";
 	const AN_QUEUE_KEY = "an_queue";
@@ -1372,31 +1279,7 @@
 
 		// Промо: клик по кнопке (клик по фото — в initPromoGallery)
 		document.querySelectorAll('[data-stats="promo-click"]').forEach((btn) =>
-			btn.addEventListener("click", () => track("promo_click"), true)); // capture: старый обработчик гасит всплытие
-	}
-
-	// ============ УТИЛИТЫ ============
-	async function sendStats(url, data = {}) {
-		try {
-			await fetch(url, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(data),
-			});
-		} catch (err) {
-			// Silently fail
-		}
-	}
-
-	function throttle(fn, delay) {
-		let lastCall = 0;
-		return function (...args) {
-			const now = Date.now();
-			if (now - lastCall >= delay) {
-				lastCall = now;
-				fn.apply(this, args);
-			}
-		};
+			btn.addEventListener("click", () => track("promo_click"), true));
 	}
 
 	// ============ ЗАПУСК ============

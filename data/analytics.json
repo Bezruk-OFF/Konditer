@@ -1,1 +1,71 @@
-[]
+[
+  {
+    "type": "visit",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796102661719,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796102661720
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796102873480
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796103241664
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796103466806
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796103471514
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796103528010
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796103550114
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796103610601
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx495ffbfipdn45c",
+    "ts": 1796103767153
+  },
+  {
+    "type": "visit",
+    "visitId": "mx7ijx3v8vbdhw3l",
+    "ts": 1796299852891,
+    "device": "desktop"
+  },
+  {
+    "type": "visit",
+    "visitId": "mx7kj4bsp9aroba8",
+    "ts": 1796303174824,
+    "device": "desktop"
+  },
+  {
+    "type": "visit",
+    "visitId": "mx7lzg2pf5vj3pqz",
+    "ts": 1796305616161,
+    "device": "desktop"
+  }
+]

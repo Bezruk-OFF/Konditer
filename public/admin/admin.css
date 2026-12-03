@@ -919,6 +919,150 @@ body {
 	flex-wrap: wrap;
 }
 
+/* Слайдер публикации в строке десерта (заменяет кнопку «Открыть на витрине») */
+.dessert-item-actions {
+	align-items: center;
+}
+
+.dessert-visibility-toggle {
+	flex: 0 0 auto;
+}
+
+.dessert-item-actions .dessert-visibility-toggle {
+	width: 50px;
+	height: 26px;
+}
+
+/* Кнопки формы редактирования десерта:
+   десктоп — Предпросмотр слева, Сохранить по центру, Отмена справа;
+   мобильный — Предпросмотр сверху, далее Сохранить и Отмена. */
+.dessert-form-actions {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 10px;
+}
+
+.dessert-form-actions #dessert-preview-btn {
+	justify-self: start;
+}
+
+.dessert-form-actions .dessert-save-btn {
+	justify-self: center;
+}
+
+.dessert-form-actions .btn:last-child {
+	justify-self: end;
+}
+
+@media (max-width: 768px) {
+	.dessert-form-actions {
+		grid-template-columns: 1fr;
+	}
+
+	.dessert-form-actions #dessert-preview-btn,
+	.dessert-form-actions .dessert-save-btn,
+	.dessert-form-actions .btn:last-child {
+		justify-self: stretch;
+		width: 100%;
+	}
+
+	.dessert-form-actions #dessert-preview-btn {
+		order: -1;
+	}
+}
+
+/* Переключатель вида карточки в модалке предпросмотра */
+.preview-view-switch {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.preview-view-switch .btn.active {
+	background: var(--primary);
+	color: #fff;
+	border-color: var(--primary);
+}
+
+/* Развёрнутый вид предпросмотра повторяет модалку карточки витрины */
+.dessert-preview-content .modal-dessert {
+	padding: 0;
+	max-width: none;
+	margin: 0;
+}
+
+.dessert-preview-content .modal-gallery {
+	display: flex;
+	flex-direction: column;
+	margin-bottom: 20px;
+}
+
+.dessert-preview-content .modal-main-image {
+	aspect-ratio: 3 / 4;
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--bg-secondary);
+	margin-bottom: 10px;
+}
+
+.dessert-preview-content .modal-main-image img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.dessert-preview-content .modal-thumbnails {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	padding-bottom: 5px;
+}
+
+.dessert-preview-content .modal-thumbnail {
+	width: 60px;
+	height: 60px;
+	flex-shrink: 0;
+	border-radius: 6px;
+	overflow: hidden;
+	cursor: pointer;
+	opacity: 0.6;
+	transition: opacity 0.2s ease;
+	border: 2px solid transparent;
+}
+
+.dessert-preview-content .modal-thumbnail.active {
+	opacity: 1;
+	border-color: var(--primary);
+}
+
+.dessert-preview-content .modal-thumbnail img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.dessert-preview-content .modal-info h2 {
+	font-size: 1.5rem;
+	margin-bottom: 15px;
+	color: var(--text);
+}
+
+.dessert-preview-content .modal-price {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+
+.dessert-preview-content .modal-description {
+	color: var(--text-secondary);
+	margin-bottom: 20px;
+	line-height: 1.6;
+}
+
 /* Предпросмотр карточки десерта — повторяет карточку витрины.
    Значения продублированы из public/style.css (.dessert-card и вложенные),
    чтобы предпросмотр совпадал с реальным отображением: фото 3:4,
