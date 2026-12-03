@@ -2732,8 +2732,8 @@
             <input type="hidden" name="catId" value="${catId}">
             <input type="hidden" name="id" value="${dessertId}">
             <div class="form-actions dessert-form-actions">
-              <button type="button" class="btn btn-secondary" id="dessert-preview-btn">👁️ Предпросмотр</button>
-              <button type="submit" class="btn btn-primary dessert-save-btn">💾 Сохранить</button>
+              <button type="button" class="btn btn-secondary" id="dessert-preview-btn">Предпросмотр</button>
+              <button type="submit" class="btn btn-primary dessert-save-btn">Сохранить</button>
               <button type="button" class="btn btn-secondary" onclick="closeModal()">Отмена</button>
             </div>
           </form>

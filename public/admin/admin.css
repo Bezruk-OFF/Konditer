@@ -663,6 +663,7 @@ body {
 	.color-preset {
 		transition: none;
 	}
+
 	.color-preset:hover {
 		transform: none;
 	}
@@ -919,18 +920,14 @@ body {
 	flex-wrap: wrap;
 }
 
-/* Слайдер публикации в строке десерта (заменяет кнопку «Открыть на витрине») */
+/* Слайдер публикации в строке десерта (заменяет кнопку «Открыть на витрине»).
+   Размеры не задаём — используем общие стили .toggle, как у категорий. */
 .dessert-item-actions {
 	align-items: center;
 }
 
 .dessert-visibility-toggle {
 	flex: 0 0 auto;
-}
-
-.dessert-item-actions .dessert-visibility-toggle {
-	width: 50px;
-	height: 26px;
 }
 
 /* Кнопки формы редактирования десерта:
@@ -1138,7 +1135,7 @@ body {
 	color: var(--primary);
 }
 
-.dessert-preview-content .dessert-info > .btn {
+.dessert-preview-content .dessert-info>.btn {
 	align-self: flex-start;
 }
 
@@ -2204,7 +2201,7 @@ textarea.portfolio-subtitle-text:focus {
 	}
 
 	/* Кнопка «Добавить десерт» */
-	.catalog-category > .btn {
+	.catalog-category>.btn {
 		width: 100%;
 	}
 
