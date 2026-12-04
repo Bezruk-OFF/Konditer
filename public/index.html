@@ -3,33 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Тепло севера — Домашняя кондитерская</title>
-  <meta name="description" content="">
+  <title>Мой кондитер — Домашняя кондитерская</title>
+  <meta name="description" content="Все самое вкусное только для вас!">
+  <meta name="theme-color" content="#c93b63">
+  <meta name="application-name" content="Мой кондитер">
+  <meta name="apple-mobile-web-app-title" content="Мой кондитер">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1796365203604">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=1796365203604">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48x48.png?v=1796365203604">
+  <link rel="icon" type="image/png" sizes="120x120" href="/img/icons/favicon-120x120.png?v=1796365203604">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=1796365203604">
+  <link rel="manifest" href="/site.webmanifest?v=1796365203604">
   <link rel="stylesheet" href="/style.css">
-  <link rel="manifest" href="/site.webmanifest">
   
   <!-- JSON-LD Organization -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "Тепло севера",
+    "name": "Мой кондитер",
     "url": "/",
     
-    "logo": "/img/uploads/logo/1796103762322-itl4magm9wk.webp",
+    "logo": "/img/uploads/logo/1796323638368-jl8jlls9mrf.webp",
     
     
     
+    
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "город Новосибирск"
+    }
     
   }
   </script>
   
   <style>
     :root {
-      --primary: #3f6e78;
-      --primary-hover: #335861;
-      --bg: #f3f6f7;
-      --text: #1f2e32;
+      --primary: #c93b63;
+      --primary-hover: #ad2e52;
+      --bg: #fdf6f8;
+      --text: #2b1922;
       --card-bg: #ffffff;
     }
   </style>
@@ -67,12 +80,16 @@
     <div class="container header-inner">
       <a href="/" class="logo">
         
-          <img src="/img/uploads/logo/1796103762322-itl4magm9wk.webp" alt="Тепло севера" class="logo-img">
+          <img src="/img/uploads/logo/1796323638368-jl8jlls9mrf.webp" alt="Мой кондитер" class="logo-img">
         
-        <span class="logo-text">Тепло севера</span>
+        <span class="logo-text">Мой кондитер</span>
       </a>
       
       <nav class="nav" id="site-nav">
+        
+            <a href="/catalog" data-route>Каталог</a>
+        
+            <a href="/about" data-route>Обо мне</a>
         
       </nav>
       
@@ -93,7 +110,7 @@
     <div class="contact-popover-content">
       <button class="contact-popover-close" id="contact-popover-close" aria-label="Закрыть">×</button>
       
-        <div class="contact-popover-name">Анна</div>
+        <div class="contact-popover-name">Наталья</div>
       
       
       <div class="contact-popover-order" id="contact-popover-order" hidden>
@@ -118,13 +135,13 @@
   <main>
     <!-- Hero Section -->
     
-    <section id="hero" class="hero" style="">
+    <section id="hero" class="hero" style="background-image: url('/img/uploads/about/1796364130732-bfxyhmb8z1q.webp');">
       
-        <div class="hero-overlay" style="opacity: 0; background: linear-gradient(to bottom, #fbcd8e, #030303);"></div>
+        <div class="hero-overlay" style="opacity: 0.1; background: linear-gradient(to bottom, #f35970, #4e0909);"></div>
       
       <div class="container hero-content">
-        <h1></h1>
-        <p class="hero-subtitle-text"></p>
+        <h1>Домашняя кондитерская</h1>
+        <p class="hero-subtitle-text">Все самое вкусное только для вас!</p>
         <a href="/catalog" data-route class="btn btn-primary">Смотреть каталог</a>
       </div>
     </section>
@@ -137,13 +154,92 @@
       
     
       
+    <!-- Catalog Section -->
     
+    <section id="catalog" class="catalog">
+      <div class="container">
+        <h2 class="section-title">Каталог</h2>
+        
+        <div class="catalog-tabs">
+          
+            <button class="tab-btn active" data-category="cat1796307563086">
+              торт
+            </button>
+          
+        </div>
+        
+        <div class="catalog-search">
+          <input type="search" id="catalog-search-input" class="catalog-search-input" placeholder="Поиск по каталогу..." autocomplete="off" aria-label="Поиск по каталогу">
+        </div>
+        
+        <div class="catalog-results-info" id="catalog-results-info" aria-live="polite"></div>
+        
+        <div class="catalog-grid">
+          
+            <div class="category-section" data-category="cat1796307563086" style="display:grid">
+              
+                <article class="dessert-card" data-id="des1796307651791" data-slug="tort" data-full-description="полное" data-photos="[&amp;quot;/img/uploads/desserts/1796307637316-kpmb0qmy2eb.webp&amp;quot;,&amp;quot;/img/uploads/desserts/1796307646385-rjl8v7l3ef.webp&amp;quot;]">
+                  
+                    <div class="dessert-image">
+                      <img src="/img/uploads/desserts/1796307637316-kpmb0qmy2eb.webp" alt="торт" loading="lazy">
+                      
+                        <div class="photo-count">+1</div>
+                      
+                    </div>
+                  
+                   <div class="dessert-info">
+                     <h3>торт</h3>
+                     
+                       <p class="dessert-short-desc">краткое</p>
+                     
+                    <div class="dessert-cost">
+                      <div class="dessert-price">
+                        
+                          <span class="old-price">2500</span>
+                        
+                        <span class="current-price">2222 ₽/кг</span>
+                      </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-action="order" data-name="торт">
+                      Заказать
+                    </button>
+                  </div>
+                </article>
+              
+            </div>
+          
+        </div>
+      </div>
+    </section>
       
     
       
     
       
     
+      
+    
+      
+    <!-- About Section -->
+    <section id="about" class="about">
+      <div class="container">
+        <h2 class="section-title">Обо мне</h2>
+        
+        <div class="about-content">
+          
+            <div class="about-photo">
+              <img src="/img/uploads/about/1796364729202-z4lj9ik3r1f.webp" alt="Кондитер">
+            </div>
+          
+          <div class="about-text">
+            <p class="about-text-content">Я кондитер и готовлю с любовью...</p>
+            
+            
+            
+          </div>
+        </div>
+      </div>
+    </section>
       
     
 
@@ -153,14 +249,16 @@
         <div class="footer-info">
           <div class="footer-brand">
             
-              <img src="/img/uploads/logo/1796103762322-itl4magm9wk.webp" alt="Тепло севера" class="footer-logo">
+              <img src="/img/uploads/logo/1796323638368-jl8jlls9mrf.webp" alt="Мой кондитер" class="footer-logo">
             
-            <span>Тепло севера</span>
+            <span>Мой кондитер</span>
           </div>
 
           <div class="footer-contacts">
             
             
+            
+              <p class="footer-address">город Новосибирск</p>
             
             
           </div>
@@ -179,7 +277,7 @@
       
       <div class="footer-bottom">
         
-        <p class="footer-copyright" data-copyright-template="©  Тепло севера, {year}">©  Тепло севера, <span class="copyright-year" data-year="2026">2026</span></p>
+        <p class="footer-copyright" data-copyright-template="© Мой кондитер, {year}">© Мой кондитер, <span class="copyright-year" data-year="2026">2026</span></p>
       </div>
     </div>
   </footer>

@@ -5,8 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= metaTitle %></title>
   <meta name="description" content="<%= metaDescription %>">
+  <meta name="theme-color" content="<%= (settings.colorScheme && settings.colorScheme.primary) || '#E8A87C' %>">
+  <meta name="application-name" content="<%= settings.siteName %>">
+  <meta name="apple-mobile-web-app-title" content="<%= settings.siteName %>">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<%= iconVersion %>">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=<%= iconVersion %>">
+  <link rel="icon" type="image/png" sizes="48x48" href="/img/icons/favicon-48x48.png?v=<%= iconVersion %>">
+  <link rel="icon" type="image/png" sizes="120x120" href="/img/icons/favicon-120x120.png?v=<%= iconVersion %>">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=<%= iconVersion %>">
+  <link rel="manifest" href="/site.webmanifest?v=<%= iconVersion %>">
   <link rel="stylesheet" href="/style.css">
-  <link rel="manifest" href="/site.webmanifest">
   
   <!-- JSON-LD Organization -->
   <script type="application/ld+json">

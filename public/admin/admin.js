@@ -599,11 +599,12 @@
 
       <div class="card">
         <h3 class="card-title">Логотип</h3>
+        <p class="logo-hint">Рекомендуется квадратный SVG или PNG (512×512). На его основе сайт автоматически обновит фавиконку браузера, иконки для Яндекс/Google и ярлыки для iOS/Android.</p>
         <div class="image-upload">
           <img src="${s.logoImage || ""}" class="image-preview" id="logo-preview" alt="Logo">
           <div>
             <input type="hidden" name="logoImage" value="${s.logoImage || ""}">
-            <input type="file" id="logo-input" accept="image/*" style="display:none">
+            <input type="file" id="logo-input" accept="image/svg+xml,image/png,image/webp,image/jpeg,image/x-icon" style="display:none">
             <button type="button" class="btn btn-secondary" onclick="document.getElementById('logo-input').click()">Загрузить логотип</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteImage('logoImage', 'logo-preview')">Удалить</button>
           </div>

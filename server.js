@@ -19,6 +19,12 @@ const {
 	reconcileBackupRecords,
 	isSafeBackupName,
 } = require("./utils/backup");
+const {
+	generateIcons,
+	syncWebManifest,
+	isSvgContent,
+	isSafeSvg,
+} = require("./utils/iconGenerator");
 
 const app = express();
 
@@ -181,6 +187,7 @@ function ensureDirs() {
 		path.join(config.paths.uploads, "about"),
 		path.join(config.paths.uploads, "promo"),
 		path.join(config.paths.uploads, "logo"),
+		path.join(config.paths.public, "img", "icons"),
 		config.paths.qr,
 		config.paths.backups,
 		"public/admin",
@@ -194,6 +201,49 @@ function ensureDirs() {
 }
 
 ensureDirs();
+
+// Источник логотипа для генерации иконок: SVG-логотип, deployable-копия
+// или растровый логотип. Возвращает путь либо null, если источника нет.
+function resolveLogoSource(settings) {
+	const logoImage = (settings && settings.logoImage) || "";
+	if (logoImage) {
+		const abs = getFullPath(logoImage);
+		try {
+			if (fs.existsSync(abs)) {
+				if (/\.svg($|\?)/i.test(logoImage)) return { path: abs, isVector: true };
+				return { path: abs, isVector: false };
+			}
+		} catch {
+			// игнорируем и пробуем fallback
+		}
+	}
+	const sourceSvg = path.join(config.paths.public, "img", "logo-source.svg");
+	if (fs.existsSync(sourceSvg)) return { path: sourceSvg, isVector: true };
+	return null;
+}
+
+// Иконки есть, если присутствует ключевой favicon.svg
+function iconsPresent() {
+	return fs.existsSync(path.join(config.paths.public, "favicon.svg"));
+}
+
+// Перегенерация матрицы иконок и синхронизация манифеста.
+// Ошибка не роняет сервер: только логируется.
+async function regenerateIcons(settings) {
+	const source = resolveLogoSource(settings);
+	if (!source) {
+		console.warn("Иконки: источник логотипа не найден, пропуск генерации");
+		return false;
+	}
+	try {
+		await generateIcons(source.path, settings || {});
+		await syncWebManifest(settings || {});
+		return true;
+	} catch (err) {
+		console.error("Ошибка генерации иконок:", err.message);
+		return false;
+	}
+}
 
 // ============ AUTH ============
 // POST /api/login
@@ -288,6 +338,7 @@ app.put("/api/admin/settings", (req, res) => {
 		colorPresets: preservedPresets,
 	};
 	saveDB(db);
+	regenerateIcons(db.settings).catch(() => { });
 	renderIndex(db)
 		.then(() => {
 			res.json({ success: true, settings: db.settings });
@@ -485,6 +536,7 @@ app.put("/api/admin/color-preset", (req, res) => {
 	}
 
 	saveDB(db);
+	regenerateIcons(db.settings).catch(() => { });
 	renderIndex(db)
 		.then(() => {
 			res.json({ success: true, colorScheme: db.settings.colorScheme });
@@ -530,6 +582,31 @@ app.post("/api/admin/upload", upload.single("file"), async (req, res) => {
 		safeDeleteFile(oldPath);
 	}
 
+	// Логотип в формате SVG сохраняем без пережатия в растр
+	if (folder === "logo" && isSvgContent(req.file.buffer)) {
+		const svgText = req.file.buffer.toString("utf8");
+		if (!isSafeSvg(svgText)) {
+			return res
+				.status(400)
+				.json({ error: "SVG содержит небезопасное содержимое" });
+		}
+		const svgName = `${Date.now()}-${Math.random().toString(36).slice(2)}.svg`;
+		const svgPath = path.join(
+			__dirname,
+			config.paths.uploads,
+			folder,
+			svgName,
+		);
+		try {
+			fs.writeFileSync(svgPath, svgText, "utf8");
+			const url = `/img/uploads/${folder}/${svgName}`;
+			regenerateIcons({ ...readDB().settings, logoImage: url }).catch(() => { });
+			return res.json({ url });
+		} catch (err) {
+			return res.status(500).json({ error: err.message });
+		}
+	}
+
 	const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.webp`;
 	const outputPath = path.join(
 		__dirname,
@@ -544,7 +621,13 @@ app.post("/api/admin/upload", upload.single("file"), async (req, res) => {
 			.webp({ quality: 85, effort: 4 })
 			.toFile(outputPath);
 
-		res.json({ url: `/img/uploads/${folder}/${filename}` });
+		const url = `/img/uploads/${folder}/${filename}`;
+		if (folder === "logo") {
+			// Растровый логотип — перегенерация иконок и манифеста
+			regenerateIcons({ ...readDB().settings, logoImage: url }).catch(() => { });
+		}
+
+		res.json({ url });
 	} catch (err) {
 		res.status(500).json({ error: err.message });
 	}
@@ -732,6 +815,8 @@ app.delete("/api/settings/logo-image", (req, res) => {
 	}
 
 	saveDB(db);
+	// Логотип удалён — перегенерируем иконки из deployable-источника
+	regenerateIcons(db.settings).catch(() => { });
 	renderIndex(db).then(() => {
 		res.json({ success: true });
 	});
@@ -1298,6 +1383,15 @@ app.listen(config.port, "0.0.0.0", () => {
 		console.log(`Сверка бэкапов: ${report.message}`);
 	} catch (err) {
 		console.error("Ошибка сверки записей бэкапов:", err);
+	}
+
+	// Автогенерация иконок при старте, если их ещё нет
+	if (!iconsPresent()) {
+		regenerateIcons(db.settings)
+			.then((ok) => {
+				if (ok) console.log("Система иконок сгенерирована при старте");
+			})
+			.catch(() => {});
 	}
 
 	renderIndex(db).catch((err) => console.error("Initial render error:", err));

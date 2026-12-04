@@ -375,6 +375,13 @@ body {
 	border-radius: 50%;
 }
 
+.logo-hint {
+	margin: -6px 0 16px;
+	color: var(--text-secondary);
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+
 /* Forms */
 .form-row {
 	display: grid;

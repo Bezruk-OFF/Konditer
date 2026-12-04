@@ -1,20 +1,28 @@
 {
-  "name": "Кондитер",
-  "short_name": "Кондитер",
+  "name": "Мой кондитер",
+  "short_name": "Мой кондитер",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFF8F5",
-  "theme_color": "#E8A87C",
+  "background_color": "#fdf6f8",
+  "theme_color": "#c93b63",
   "icons": [
     {
-      "src": "/img/uploads/logo/icon-192.png",
+      "src": "/img/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/img/uploads/logo/icon-512.png",
+      "src": "/img/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/img/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

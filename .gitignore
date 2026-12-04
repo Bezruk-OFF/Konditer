@@ -47,3 +47,7 @@ public/img/uploads/**
 # Локальный инструментарий skills (не часть проекта)
 .zcode/
 skills-lock.json
+
+# Исходники логотипа «не для деплоя» и системные файлы Windows
+Не для деплоя/
+desktop.ini
