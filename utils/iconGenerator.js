@@ -120,6 +120,7 @@ function buildIco(images) {
  */
 async function renderPng(input, size, bgColor) {
     return sharp(input, { density: 384 })
+        .rotate()
         .resize(size, size, {
             fit: "contain",
             background: { ...hexToRgb(bgColor), alpha: 1 },
@@ -190,6 +191,7 @@ async function generateIcons(input, settings = {}) {
     // Maskable-иконка (safe zone ~80%) на сплошном фоне
     const safeSize = Math.round(512 * 0.8);
     const inner = await sharp(buffer, { density: 384 })
+        .rotate()
         .resize(safeSize, safeSize, {
             fit: "contain",
             background: { r: 0, g: 0, b: 0, alpha: 0 },

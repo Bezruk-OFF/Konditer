@@ -617,6 +617,7 @@ app.post("/api/admin/upload", upload.single("file"), async (req, res) => {
 
 	try {
 		await sharp(req.file.buffer)
+			.rotate()
 			.resize(2000, null, { withoutEnlargement: true, fit: "inside" })
 			.webp({ quality: 85, effort: 4 })
 			.toFile(outputPath);
@@ -660,6 +661,7 @@ app.post("/api/admin/upload-qr", upload.single("file"), async (req, res) => {
 			fs.writeFileSync(outputPath, req.file.buffer);
 		} else {
 			await sharp(req.file.buffer)
+				.rotate()
 				.resize(500, 500, { fit: "inside" })
 				.webp({ quality: 90 })
 				.toFile(outputPath);
@@ -1391,7 +1393,7 @@ app.listen(config.port, "0.0.0.0", () => {
 			.then((ok) => {
 				if (ok) console.log("Система иконок сгенерирована при старте");
 			})
-			.catch(() => {});
+			.catch(() => { });
 	}
 
 	renderIndex(db).catch((err) => console.error("Initial render error:", err));

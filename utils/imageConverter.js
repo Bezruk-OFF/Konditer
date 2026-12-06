@@ -16,7 +16,9 @@ async function convertToWebP(inputPath, outputPath) {
   }
   
   // Конвертация в WebP через Sharp
+  // .rotate() без аргументов применяет EXIF-ориентацию, чтобы фото не поворачивалось
   await sharp(inputPath)
+    .rotate()
     .resize(2000, null, {
       withoutEnlargement: true,
       fit: 'inside'
