@@ -67,5 +67,490 @@
     "visitId": "mx7lzg2pf5vj3pqz",
     "ts": 1796305616161,
     "device": "desktop"
+  },
+  {
+    "type": "visit",
+    "visitId": "mx7n9m3fa83oyqa6",
+    "ts": 1796307770139,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7n9m3fa83oyqa6",
+    "ts": 1796307772489
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx7n9m3fa83oyqa6",
+    "ts": 1796307777512,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "order_click",
+    "visitId": "mx7n9m3fa83oyqa6",
+    "ts": 1796307790645,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx7n9m3fa83oyqa6",
+    "ts": 1796307836488,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx7n9m3fa83oyqa6",
+    "ts": 1796308036994,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx7n9m3fa83oyqa6",
+    "ts": 1796308058725,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "visit",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323053862,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323059770
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323112345
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323211235
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323466603
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323585332
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323646569
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323691373
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323701528
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323735677
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx7wd73a5u7qsd5j",
+    "ts": 1796323767526,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "visit",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796363921014,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796363929007
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796363950523
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796363957659
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796364114511
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796364140612
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796364181755
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796364628794
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796364695972
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796364831854
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8kp4dyzytgupsr",
+    "ts": 1796365440094
+  },
+  {
+    "type": "visit",
+    "visitId": "mx8ol8k9unqgwcsj",
+    "ts": 1796370458265,
+    "device": "desktop"
+  },
+  {
+    "type": "visit",
+    "visitId": "mx8wkvbge8gi1jkj",
+    "ts": 1796383878028,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8wkvbge8gi1jkj",
+    "ts": 1796385640156
+  },
+  {
+    "type": "visit",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796385783217,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796385789979
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796385844663
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796385873362
+  },
+  {
+    "type": "promo_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796385910518
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796385927296
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386464790,
+    "kind": "phone",
+    "network": "phone"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386466823,
+    "kind": "chat",
+    "network": "telegram"
+  },
+  {
+    "type": "promo_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386474153
+  },
+  {
+    "type": "promo_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386475609
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386478529
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386480203,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386482047,
+    "id": "des1796385276882",
+    "label": "Медовик"
+  },
+  {
+    "type": "order_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386484335,
+    "id": "des1796385276882",
+    "label": "Медовик"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386486179,
+    "id": "des1796385276882",
+    "label": "Медовик"
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386491899,
+    "id": "des1796385365239",
+    "label": "Классический"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386495767,
+    "id": "port1796385943472",
+    "label": "Торты"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386496501,
+    "id": "port1796385950392",
+    "label": "Пирожное"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386497003,
+    "id": "port1796385943472",
+    "label": "Торты"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386500197,
+    "id": "port1796385950392",
+    "label": "Пирожное"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386503901,
+    "id": "port1796385943472",
+    "label": "Торты"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386505685,
+    "id": "port1796385943472",
+    "label": "Торты"
+  },
+  {
+    "type": "faq_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386509486,
+    "id": "faq1796386023794",
+    "label": "Можно ли повторить торт по картинке из интернета?"
+  },
+  {
+    "type": "faq_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386510858,
+    "id": "faq1796386043450",
+    "label": "Как рассчитать вес торта на количество гостей?"
+  },
+  {
+    "type": "faq_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386513220,
+    "id": "faq1796386023794",
+    "label": "Можно ли повторить торт по картинке из интернета?"
+  },
+  {
+    "type": "faq_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386514398,
+    "id": "faq1796386023794",
+    "label": "Можно ли повторить торт по картинке из интернета?"
+  },
+  {
+    "type": "faq_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386516302,
+    "id": "faq1796386043450",
+    "label": "Как рассчитать вес торта на количество гостей?"
+  },
+  {
+    "type": "faq_open",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386517156,
+    "id": "faq1796386023794",
+    "label": "Можно ли повторить торт по картинке из интернета?"
+  },
+  {
+    "type": "reviews_view",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386521976
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386530530,
+    "kind": "channel",
+    "network": "instagram"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386533356,
+    "kind": "channel",
+    "network": "vk"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386536512,
+    "kind": "chat",
+    "network": "max"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386538252,
+    "kind": "chat",
+    "network": "telegram"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386542998,
+    "kind": "channel",
+    "network": "instagram"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386544924,
+    "kind": "channel",
+    "network": "instagram"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386549400,
+    "kind": "chat",
+    "network": "telegram"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386553036,
+    "kind": "phone",
+    "network": "phone"
+  },
+  {
+    "type": "contact_click",
+    "visitId": "mx8xppddpaa5osj1",
+    "ts": 1796386558307,
+    "kind": "chat",
+    "network": "max"
+  },
+  {
+    "type": "visit",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796560160598,
+    "device": "desktop"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796560161902
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796560163881,
+    "id": "port1796385943472",
+    "label": "Торты"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796560848049,
+    "id": "port1796385943472",
+    "label": "Торты"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796560848060
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796560982077
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796560984614,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "catalog_view",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796561092011
+  },
+  {
+    "type": "dessert_open",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796561092983,
+    "id": "des1796307651791",
+    "label": "торт"
+  },
+  {
+    "type": "portfolio_open",
+    "visitId": "mxbtj7ti3p1r60jv",
+    "ts": 1796561099396,
+    "id": "port1796385943472",
+    "label": "Торты"
   }
 ]

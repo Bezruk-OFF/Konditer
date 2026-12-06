@@ -1,45 +1,45 @@
 {
   "settings": {
-    "siteName": "Тепло севера",
-    "confectionerName": "Анна",
-    "orderButtonText": "",
+    "siteName": "Мой кондитер",
+    "confectionerName": "Наталья",
+    "orderButtonText": "Заказать",
     "contactButtonText": "Связаться с кондитером",
     "contacts": {
-      "phone": "",
-      "email": "",
-      "address": ""
+      "phone": "+7 999 999 99 99",
+      "email": "moykonditer@mail.ru",
+      "address": "город Новосибирск"
     },
     "socialLinks": {
       "whatsapp": "",
-      "telegram": "",
+      "telegram": "https://1",
       "instagram": "",
       "vk": "",
-      "max": ""
+      "max": "https://5"
     },
     "chats": {
       "whatsapp": "",
-      "telegram": "",
+      "telegram": "https://1",
       "instagram": "",
       "vk": "",
-      "max": "",
+      "max": "https://5",
       "ok": ""
     },
     "channels": {
       "whatsapp": "",
       "telegram": "",
-      "instagram": "",
-      "vk": "",
+      "instagram": "https://33",
+      "vk": "https://44",
       "max": "",
       "ok": ""
     },
-    "deliveryInfo": "",
-    "copyright": "©  Тепло севера",
-    "logoImage": "/img/uploads/logo/1796103762322-itl4magm9wk.webp",
+    "deliveryInfo": "Доставка по городу обсуждается индивидуально",
+    "copyright": "© Мой кондитер",
+    "logoImage": "/img/uploads/logo/1796370497403-fmr08tz2z7.svg",
     "colorScheme": {
-      "primary": "#3f6e78",
-      "primaryHover": "#335861",
-      "bg": "#f3f6f7",
-      "text": "#1f2e32",
+      "primary": "#c93b63",
+      "primaryHover": "#ad2e52",
+      "bg": "#fdf6f8",
+      "text": "#2b1922",
       "cardBg": "#ffffff"
     },
     "colorPresets": [
@@ -116,39 +116,179 @@
     ]
   },
   "hero": {
-    "title": "",
-    "subtitle": "",
+    "title": "Домашняя кондитерская",
+    "subtitle": "Все самое вкусное только для вас!",
     "buttonText": "",
-    "backgroundImage": "",
+    "backgroundImage": "/img/uploads/about/1796364130732-bfxyhmb8z1q.webp",
     "gradientSettings": {
       "enabled": true,
-      "startColor": "#fbcd8e",
-      "endColor": "#030303",
-      "opacity": 0
+      "startColor": "#f7788b",
+      "endColor": "#4e0909",
+      "opacity": 0.1
     }
   },
-  "catalog": [],
+  "catalog": [
+    {
+      "id": "cat1796307563086",
+      "name": "торт",
+      "order": 0,
+      "isVisible": true,
+      "desserts": [
+        {
+          "name": "торт",
+          "shortDescription": "",
+          "fullDescription": "полное описание",
+          "price": 2222,
+          "oldPrice": 2500,
+          "unit": "₽/кг",
+          "priceNote": "от 2 кг",
+          "image": "/img/uploads/desserts/1796307637316-kpmb0qmy2eb.webp",
+          "isAvailable": true,
+          "photos": [
+            "/img/uploads/desserts/1796307637316-kpmb0qmy2eb.webp",
+            "/img/uploads/desserts/1796307646385-rjl8v7l3ef.webp"
+          ],
+          "categoryId": "cat1796307563086",
+          "slug": "tort",
+          "isArchived": false,
+          "order": 0,
+          "id": "des1796307651791",
+          "oldSlugs": [
+            "торт"
+          ]
+        },
+        {
+          "name": "Медовик",
+          "shortDescription": "",
+          "fullDescription": "Медовые коржи",
+          "price": 3000,
+          "oldPrice": null,
+          "unit": "₽/кг",
+          "priceNote": "",
+          "image": "/img/uploads/desserts/1796385273125-eh8znul6t04.webp",
+          "isAvailable": true,
+          "photos": [
+            "/img/uploads/desserts/1796385273125-eh8znul6t04.webp",
+            "/img/uploads/desserts/1796385272514-a6ib2wamol8.webp",
+            "/img/uploads/desserts/1796385272983-i9cr04ekys.webp"
+          ],
+          "categoryId": "cat1796307563086",
+          "slug": "medovik",
+          "isArchived": false,
+          "order": 0,
+          "id": "des1796385276882",
+          "oldSlugs": [
+            "медовик"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cat1796385235417",
+      "name": "Чизкейки",
+      "order": 1,
+      "isVisible": true,
+      "desserts": [
+        {
+          "name": "Классический",
+          "shortDescription": "",
+          "fullDescription": "",
+          "price": 3200,
+          "oldPrice": null,
+          "unit": "₽/кг",
+          "priceNote": "",
+          "image": "/img/uploads/desserts/1796385359831-jybnu25sqrr.webp",
+          "isAvailable": true,
+          "photos": [
+            "/img/uploads/desserts/1796385359831-jybnu25sqrr.webp",
+            "/img/uploads/desserts/1796385359766-hqlbm8qga7.webp",
+            "/img/uploads/desserts/1796385359650-r0ed7pcme6.webp"
+          ],
+          "categoryId": "cat1796385235417",
+          "slug": "klassicheskij",
+          "isArchived": false,
+          "order": 0,
+          "id": "des1796385365239",
+          "oldSlugs": [
+            "классический"
+          ]
+        }
+      ]
+    }
+  ],
   "promo": {
-    "enabled": false,
-    "title": "",
-    "text": "",
-    "buttonText": "",
+    "enabled": true,
+    "title": "Новый год",
+    "text": "Новогодние десерты",
+    "buttonText": "Заказать",
     "backgroundImage": "",
-    "backgroundColor": "#e1eef4",
-    "textColor": "#000000",
-    "images": []
+    "backgroundColor": "#f38697",
+    "textColor": "#ffffff",
+    "images": [
+      "/img/uploads/promo/1796385482783-en4k5icmux.webp",
+      "/img/uploads/promo/1796385482935-tnpd6jufjr.webp"
+    ]
   },
   "portfolio": {
     "subtitle": "",
-    "categories": [],
+    "categories": [
+      {
+        "id": "port1796385943472",
+        "name": "Торты",
+        "isVisible": true,
+        "coverPhoto": "",
+        "photos": [
+          "/img/uploads/portfolio/1796561052521-cxr3lyfqfv.webp",
+          "/img/uploads/portfolio/1796385964010-mvq7ttzp2ir.webp",
+          "/img/uploads/portfolio/1796385963930-j1g5ajpi7z.webp",
+          "/img/uploads/portfolio/1796385963882-x2halzaz7lr.webp",
+          "/img/uploads/portfolio/1796385963759-nmu44qyeke.webp",
+          "/img/uploads/portfolio/1796385963619-0e2f8xxtgztq.webp"
+        ],
+        "order": 0
+      },
+      {
+        "id": "port1796385950392",
+        "name": "Пирожное",
+        "isVisible": true,
+        "coverPhoto": "",
+        "photos": [
+          "/img/uploads/portfolio/1796385984284-canvuxtnn26.webp",
+          "/img/uploads/portfolio/1796385984252-dfcnpqmt1uo.webp",
+          "/img/uploads/portfolio/1796385984180-25ej5pdqb0f.webp",
+          "/img/uploads/portfolio/1796385984069-qrtt6cqbxc.webp"
+        ],
+        "order": 1
+      }
+    ],
     "title": "Портфолио"
   },
-  "faq": [],
-  "reviews": [],
+  "faq": [
+    {
+      "id": "faq1796386023794",
+      "question": "Можно ли повторить торт по картинке из интернета?",
+      "answer": "Да, можно. Я беру референс за основу, но исполняю в своём стиле и из своих ингредиентов, поэтому это будет авторское прочтение, а не точная копия. Обсудим детали - и сделаю максимально похоже."
+    },
+    {
+      "id": "faq1796386043450",
+      "question": "Как рассчитать вес торта на количество гостей?",
+      "answer": "Если торт - основной десерт, закладывайте 150-200 г на человека. Для фуршета или стола, где много других сладостей, достаточно 100-130 г. Например, на 10 человек лучше выбрать торт весом 1,8-2 кг. Если сомневаетесь, помогу с расчётом в переписке."
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev1796386409718",
+      "clientName": "Оля",
+      "text": "Текстовый отзыв, но можно скрин из соцсетей вставить.\n\nОчень вкусный тортик!\nСпасибо большой, Вы теперь точно мой Кондитер!!!",
+      "date": "2026-12-04",
+      "screenshot": "",
+      "isVisible": true
+    }
+  ],
   "about": {
-    "text": "",
-    "channelCaption": "",
-    "photo": ""
+    "text": "Я кондитер и готовлю с любовью...",
+    "channelCaption": "Мои каналы в соцсетях",
+    "photo": "/img/uploads/about/1796364729202-z4lj9ik3r1f.webp"
   },
   "sections": [
     "promo",
